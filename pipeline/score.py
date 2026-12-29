@@ -1,10 +1,18 @@
-"""Score private foundations as prospects for one topic.
+"""Rank private foundations as prospects for one topic.
 
-Three parts, each between 0 and 1, each kept beside its evidence:
-  giving     how much the funder paid to peers in the recent window
-  relevance  share of that money that went to focus peers or named the topic
-  overlap    how many peers it funds above a minimum amount
-Only confirmed grants (match tier A or B) from Form 990-PF filers are scored.
+Ranking: how many peer organisations the funder supports, then how much it paid
+to them in the recent window. The held-out test in pipeline/backtest.py is the
+reason for this order (see docs/VALIDATION.md).
+
+Kept beside each funder as evidence, not as rank:
+  giving     recent giving to peers, scaled 0-1
+  relevance  share of its peer giving that went to focus peers or named the topic
+  pattern    "major" (a large total to at least one peer), "broad_small"
+             (several peers, small totals: typical of employee-matching
+             programmes) or "mid"
+weighted_score is the first hypothesis (0.5 giving, 0.3 relevance, 0.2 overlap).
+It is still computed so the backtest can show how it compares.
+Only confirmed grants (match tier A or B) from Form 990-PF filers are used.
 
 Run:  python -m pipeline.score school-meals
 """
@@ -48,8 +56,17 @@ def scoreable(row: dict, cfg: dict) -> bool:
     return confirmed and private
 
 
+def pattern(per_peer: dict, cfg: dict) -> str:
+    largest = max(per_peer.values())
+    if largest >= cfg["pattern_major_usd_per_peer"]:
+        return "major"
+    if len(per_peer) >= 2 and largest < cfg["pattern_small_usd_per_peer"]:
+        return "broad_small"
+    return "mid"
+
+
 def score_funders(rows: list[dict], cfg: dict, as_of_tax_year: int,
-                  weights: dict | None = None) -> list[dict]:
+                  weights: dict | None = None, order: str = "overlap") -> list[dict]:
     """Score every funder using only grants with tax_year <= as_of_tax_year."""
     w = weights or cfg["weights"]
     window_start = as_of_tax_year - cfg["giving_window_tax_years"] + 1
@@ -89,16 +106,23 @@ def score_funders(rows: list[dict], cfg: dict, as_of_tax_year: int,
         overlap = min(1.0, len(peers_counted) / cfg["overlap_full_score_at_peers"])
         out.append({
             "funder_ein": f["funder_ein"], "funder_name": f["funder_name"],
-            "score": round(w["giving"] * giving + w["relevance"] * relevance + w["overlap"] * overlap, 4),
+            "peers_funded": len(f["per_peer"]), "recent_usd": f["recent_usd"],
+            "pattern": pattern(f["per_peer"], cfg),
+            "weighted_score": round(w["giving"] * giving + w["relevance"] * relevance + w["overlap"] * overlap, 4),
             "giving": round(giving, 4), "relevance": round(relevance, 4), "overlap": round(overlap, 4),
-            "recent_usd": f["recent_usd"], "total_usd": f["total_usd"],
-            "relevant_usd": f["relevant_usd"], "peers_funded": len(f["per_peer"]),
+            "total_usd": f["total_usd"], "relevant_usd": f["relevant_usd"],
+            "largest_peer_usd": max(f["per_peer"].values()),
             "peers_counted": len(peers_counted),
             "funds_focus_peer": bool(set(f["per_peer"]) & cfg["focus"]),
             "existing_supporter": f["reference_usd"] > 0,
             "last_tax_year": f["last_tax_year"], "grants": f["grants"],
         })
-    out.sort(key=lambda s: (-s["score"], -s["recent_usd"], s["funder_ein"]))
+    if order == "weighted":
+        out.sort(key=lambda s: (-s["weighted_score"], -s["recent_usd"], s["funder_ein"]))
+    else:
+        out.sort(key=lambda s: (-s["peers_funded"], -s["recent_usd"], s["funder_ein"]))
+    for i, s in enumerate(out, 1):
+        s["rank"] = i
     return out
 
 

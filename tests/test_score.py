@@ -12,6 +12,7 @@ CFG = {
     "giving_window_tax_years": 3, "overlap_full_score_at_peers": 4,
     "min_match_tier": "B", "giving_full_score_usd": 1_000_000,
     "overlap_min_usd_per_peer": 5000, "relevance_keywords": ["school meal"],
+    "pattern_major_usd_per_peer": 100000, "pattern_small_usd_per_peer": 25000,
 }
 
 
@@ -48,9 +49,22 @@ def test_parts_and_evidence():
     assert s["relevant_usd"] == 160000          # focus peer + keyword
     assert s["peers_funded"] == 3 and s["peers_counted"] == 2   # P3 under the minimum
     assert s["existing_supporter"] is True
-    assert 0 <= s["score"] <= 1
+    assert 0 <= s["weighted_score"] <= 1
+    assert s["pattern"] == "major"       # 140,000 in total to P2
 
 
 def test_hit_rates():
     ranked = [{"funder_ein": str(i)} for i in range(20)]
     assert hit_rates(ranked, {"0", "1", "2", "3", "4"}) == {"top20": 0.25}
+
+
+def test_rank_is_overlap_first_then_recent_giving():
+    rows = [grant("ONE_BIG", "P1", 2023, 900000),
+            grant("TWO", "P1", 2023, 3000), grant("TWO", "P2", 2023, 3000),
+            grant("TWO_MORE", "P1", 2023, 30000), grant("TWO_MORE", "P3", 2023, 30000)]
+    ranked = score_funders(rows, CFG, 2023)
+    assert [s["funder_ein"] for s in ranked] == ["TWO_MORE", "TWO", "ONE_BIG"]
+    assert [s["rank"] for s in ranked] == [1, 2, 3]
+    assert by_ein(ranked)["TWO"]["pattern"] == "broad_small"
+    weighted = score_funders(rows, CFG, 2023, order="weighted")
+    assert weighted[0]["funder_ein"] == "ONE_BIG"

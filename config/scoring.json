@@ -1,5 +1,5 @@
 {
-  "_comment": "Starting weights. They are checked by a backtest and a sensitivity run before any ranking is published.",
+  "_comment": "Ranking: number of peers funded, then recent giving. 'weights' is the first hypothesis; it failed the held-out test and is kept only so the backtest can show the comparison. See docs/VALIDATION.md.",
   "weights": {
     "giving": 0.5,
     "relevance": 0.3,
@@ -25,5 +25,8 @@
     "nutrition",
     "hunger",
     "meals"
-  ]
+  ],
+  "ranking": "peers_funded_then_recent_giving",
+  "pattern_major_usd_per_peer": 100000,
+  "pattern_small_usd_per_peer": 25000
 }

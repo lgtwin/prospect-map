@@ -53,6 +53,7 @@ def evaluate(pool: list[dict], hits: set[str]) -> dict:
         "base_rate": round(base, 3),
         "random_top20": random_band(pool, hits),
         "combined_score": hit_rates(pool, hits),
+        "peers_funded_count": hit_rates(sorted(pool, key=lambda s: (-s["peers_funded"], -s["recent_usd"], s["funder_ein"])), hits),
         "giving_only": hit_rates(by("giving"), hits),
         "relevance_only": hit_rates(by("relevance"), hits),
         "overlap_only": hit_rates(by("overlap"), hits),
@@ -68,7 +69,7 @@ def held_out(rows, cfg, names: dict) -> list[dict]:
         sub = dict(cfg, peers=cfg["peers"] - {target}, focus=cfg["focus"] - {target},
                    reference="")
         visible = [r for r in rows if r["recipient_ein_resolved"] != target]
-        ranked = score_funders(visible, sub, as_of)
+        ranked = score_funders(visible, sub, as_of, order="weighted")
         hits = {r["funder_ein"] for r in rows
                 if r["recipient_ein_resolved"] == target and scoreable(r, cfg)}
         if not ranked:
@@ -102,7 +103,7 @@ def sensitivity(rows, cfg, hits, new_only: bool) -> list[dict]:
         o = round(1 - g - r, 2)
         if o < 0:
             continue
-        scored = score_funders(rows, cfg, CUTOFF, {"giving": g, "relevance": r, "overlap": o})
+        scored = score_funders(rows, cfg, CUTOFF, {"giving": g, "relevance": r, "overlap": o}, order="weighted")
         if new_only:
             scored = [s for s in scored if not s["funds_focus_peer"]]
         top = {s["funder_ein"] for s in scored[:20]}
@@ -125,7 +126,7 @@ def main(slug: str) -> None:
     names = {p["ein"]: p["name"] for t in peers_file["topics"] for p in t["peers"]}
     names[cfg["reference"]] = peers_file["existing_supporter_reference"]["name"]
     hits = outcome_funders(rows, cfg)
-    ranked = score_funders(rows, cfg, CUTOFF)
+    ranked = score_funders(rows, cfg, CUTOFF, order="weighted")
     new_only = [s for s in ranked if not s["funds_focus_peer"]]
     sens_all = sensitivity(rows, cfg, hits, new_only=False)
     sens_new = sensitivity(rows, cfg, hits, new_only=True)
@@ -136,15 +137,15 @@ def main(slug: str) -> None:
         "all_funders": evaluate(ranked, hits),
         "new_only": evaluate(new_only, hits),
         "held_out": held_out(rows, cfg, names),
-        "sensitivity": {"weight_sets": len(sens_all),
+        "sensitivity_of_first_hypothesis": {"weight_sets": len(sens_all),
                         "all_funders_top20_range": spread(sens_all),
                         "new_only_top20_range": spread(sens_new),
                         "all_funders": sens_all, "new_only": sens_new},
     }
     path = ROOT / "data" / "out" / f"backtest_{slug}.json"
     path.write_text(json.dumps(report, indent=2) + "\n")
-    brief = {k: v for k, v in report.items() if k != "sensitivity"}
-    brief["sensitivity"] = {k: v for k, v in report["sensitivity"].items() if k.endswith("range") or k == "weight_sets"}
+    brief = {k: v for k, v in report.items() if k != "sensitivity_of_first_hypothesis"}
+    brief["sensitivity_of_first_hypothesis"] = {k: v for k, v in report["sensitivity_of_first_hypothesis"].items() if k.endswith("range") or k == "weight_sets"}
     print(json.dumps(brief, indent=2))
 
 

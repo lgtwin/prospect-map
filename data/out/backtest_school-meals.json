@@ -19,6 +19,11 @@
       "top50": 0.46,
       "top100": 0.43
     },
+    "peers_funded_count": {
+      "top20": 0.45,
+      "top50": 0.34,
+      "top100": 0.25
+    },
     "giving_only": {
       "top20": 0.25,
       "top50": 0.16,
@@ -47,6 +52,11 @@
       "top20": 0.05,
       "top50": 0.02,
       "top100": 0.01
+    },
+    "peers_funded_count": {
+      "top20": 0.15,
+      "top50": 0.06,
+      "top100": 0.03
     },
     "giving_only": {
       "top20": 0.05,
@@ -426,7 +436,7 @@
       }
     }
   ],
-  "sensitivity": {
+  "sensitivity_of_first_hypothesis": {
     "weight_sets": 39,
     "all_funders_top20_range": {
       "min": 0.15,
