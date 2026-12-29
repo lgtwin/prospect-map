@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prospect-map</title>
+<link rel="icon" href="data:,">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.2/cytoscape.min.js"></script>
+<style>
+:root{--bg:#f5f4ef;--card:#fff;--ink:#1a1c1e;--mute:#6b6f73;--line:#dedbd2;--teal:#0b6b68;--teal-soft:#d9ebe9;--amber:#b86a12;--amber-soft:#f6e6cf;--grey-soft:#ecebe6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Inter","Segoe UI",system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:baseline;gap:24px;padding:18px 28px 0;border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0;letter-spacing:-.01em}
+.topic{color:var(--mute)}
+nav{margin-left:auto;display:flex;gap:4px}
+nav button{font:inherit;background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px 12px;color:var(--mute);cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--teal);font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:20px;padding:20px 28px 40px;max-width:1500px;margin:0 auto}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:6px}
+.filters{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.filters input[type=search],.filters select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink)}
+.filters input[type=search]{width:220px}
+.filters label{display:flex;gap:6px;align-items:center;color:var(--mute);cursor:pointer}
+.count{margin-left:auto;color:var(--mute)}
+.scroll{max-height:calc(100vh - 190px);overflow:auto}
+table{border-collapse:collapse;width:100%}
+th{position:sticky;top:0;background:var(--card);text-align:left;font-weight:600;font-size:12px;color:var(--mute);padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid #eeece5;vertical-align:middle}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#faf9f5}
+tbody tr.sel{background:var(--teal-soft)}
+.num{text-align:right}
+.rank{color:var(--mute);width:44px}
+.peers{white-space:nowrap}
+.dots{display:inline-flex;gap:3px;vertical-align:middle;margin-right:8px}
+.dots i{width:9px;height:9px;border-radius:2px;background:var(--grey-soft);display:block}
+.dots i.on{background:var(--teal)}
+.dots i.on.focus{background:var(--amber)}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;background:var(--grey-soft);color:var(--mute);white-space:nowrap}
+.tag.major{background:var(--teal-soft);color:var(--teal)}
+.tag.existing{background:var(--amber-soft);color:var(--amber)}
+aside{align-self:start;position:sticky;top:16px;padding:18px;max-height:calc(100vh - 32px);overflow:auto}
+aside h2{font-size:16px;margin:0 0 2px;line-height:1.3}
+.sub{color:var(--mute);font-size:13px}
+.sub a{color:var(--teal)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stats div{border-top:2px solid var(--ink);padding-top:6px}
+.stats b{display:block;font-size:17px}
+.stats span{font-size:12px;color:var(--mute)}
+h3{font-size:12px;color:var(--mute);margin:20px 0 6px;font-weight:600}
+.matrix td,.matrix th{padding:4px 6px;border:0;font-size:12px;position:static}
+.matrix td.cell{text-align:right;border-radius:3px}
+.matrix td.org{max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grants td{padding:6px 6px;font-size:12.5px;vertical-align:top}
+.grants .p{color:var(--mute)}
+.note{font-size:12.5px;color:var(--mute);margin-top:10px}
+#cy{height:calc(100vh - 150px);min-height:480px}
+.legend{display:flex;gap:16px;padding:10px 14px;border-top:1px solid var(--line);color:var(--mute);font-size:12.5px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.method{padding:22px 26px;max-width:760px}
+.method h2{font-size:15px;margin:22px 0 8px}
+.method h2:first-child{margin-top:0}
+.method table{width:auto}
+.method td,.method th{padding:6px 18px 6px 0;position:static}
+.bar{display:inline-block;height:10px;background:var(--teal);border-radius:2px;vertical-align:middle;margin-right:8px}
+footer{padding:0 28px 30px;color:var(--mute);font-size:12.5px;max-width:1500px;margin:0 auto}
+footer a{color:var(--teal)}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+[hidden]{display:none!important}
+@media(max-width:1000px){main{grid-template-columns:1fr}aside{position:static;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>prospect-map</h1><span class="topic" id="topic"></span>
+  <nav role="tablist">
+    <button role="tab" data-tab="list" aria-selected="true">Prospects</button>
+    <button role="tab" data-tab="net" aria-selected="false">Network</button>
+    <button role="tab" data-tab="method" aria-selected="false">Method</button>
+  </nav>
+</header>
+<main>
+  <section>
+    <div class="panel" id="tab-list">
+      <div class="filters">
+        <input type="search" id="q" placeholder="Search foundation" aria-label="Search foundation">
+        <select id="pattern" aria-label="Giving pattern">
+          <option value="">All patterns</option><option value="major">Major</option>
+          <option value="mid">Mid</option><option value="broad_small">Broad, small</option>
+        </select>
+        <label><input type="checkbox" id="newOnly" checked> Not yet funding WFP USA</label>
+        <label><input type="checkbox" id="activeOnly" checked> Active</label>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="scroll"><table>
+        <thead><tr><th>#</th><th>Foundation</th><th>Peers funded</th><th class="num" id="thRecent"></th><th>Pattern</th><th class="num">Last grant</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </div>
+    <div class="panel" id="tab-net" hidden>
+      <div id="cy"></div>
+      <div class="legend">
+        <span><i style="background:#b86a12"></i>School-meals organisation</span>
+        <span><i style="background:#1a1c1e"></i>Other peer</span>
+        <span><i style="background:#0b6b68;border-radius:50%"></i>Foundation, not yet funding WFP USA</span>
+        <span><i style="background:#9aa0a4;border-radius:50%"></i>Foundation, already funding WFP USA</span>
+      </div>
+    </div>
+    <div class="panel method" id="tab-method" hidden></div>
+  </section>
+  <aside class="panel" id="detail"><div class="empty">Select a foundation</div></aside>
+</main>
+<footer>
+  Independent personal project. Not affiliated with or endorsed by the World Food Programme or any organisation shown.
+  Data: IRS Form 990-PF filings via <a href="https://funders.opengrants.io/">funder-graph</a> <span id="ver"></span>.
+  <a href="https://github.com/lgtwin/prospect-map">Source and method</a>
+</footer>
+<script>
+const $=s=>document.querySelector(s);
+const usd=n=>n>=1e6?'$'+(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e3?'$'+Math.round(n/1e3)+'K':'$'+n;
+const full=n=>'$'+n.toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const title=s=>/[a-z]/.test(s)?s:s.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()).replace(/\b(Inc|Llc|Co)\b\.?/g,m=>m).replace(/\bOf\b/g,'of').replace(/\bAnd\b/g,'and').replace(/\bThe\b(?!^)/g,'the').replace(/^the/,'The').replace(/\b(Ge|Cvs|Pvh|Wk|Ibm|Ups|Bny|Tjx|Usa|Ii|Iii|Jp|Kpmg|Pnc|Ubs|Hca|Bp|Td|Rbc|Pg&e)\b/g,m=>m.toUpperCase());
+const PATTERN={major:'Major',mid:'Mid',broad_small:'Broad, small'};
+let D,selected=null,cy=null;
+
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;init()});
+
+function init(){
+  D.peers=D.orgs.filter(o=>!o.reference);
+  D.org=Object.fromEntries(D.orgs.map(o=>[o.ein,o]));
+  D.funders.forEach(f=>{f.nm=title(f.name);f.set=new Set(f.grants.map(g=>g[0]))});
+  $('#topic').textContent=D.topic;
+  $('#ver').textContent=D.dataset_version;
+  $('#thRecent').textContent='Giving to peers '+D.window_start+'\u2013'+D.as_of_tax_year;
+  ['q','pattern','newOnly','activeOnly'].forEach(id=>$('#'+id).addEventListener('input',render));
+  document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
+  $('#rows').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr)select(tr.dataset.ein)});
+  method();render();
+}
+
+function visible(){
+  const q=$('#q').value.trim().toLowerCase(),p=$('#pattern').value,n=$('#newOnly').checked,a=$('#activeOnly').checked;
+  return D.funders.filter(f=>(!q||f.nm.toLowerCase().includes(q))&&(!p||f.pattern===p)&&(!n||!f.existing)&&(!a||f.active));
+}
+
+function dots(f){
+  return '<span class="dots">'+D.peers.map(o=>'<i title="'+esc(o.name)+'" class="'+(f.set.has(o.ein)?'on'+(o.focus?' focus':''):'')+'"></i>').join('')+'</span>'+f.peers;
+}
+
+function render(){
+  const list=visible();
+  $('#count').textContent=list.length+' of '+D.funders.length;
+  $('#rows').innerHTML=list.slice(0,300).map(f=>'<tr data-ein="'+f.ein+'"'+(f.ein===selected?' class="sel"':'')+'><td class="rank">'+f.rank+'</td><td>'+esc(f.nm)+(f.existing?' <span class="tag existing">Funds WFP USA</span>':'')+'</td><td class="peers">'+dots(f)+'</td><td class="num">'+usd(f.recent)+'</td><td><span class="tag '+f.pattern+'">'+PATTERN[f.pattern]+'</span></td><td class="num">'+f.last+'</td></tr>').join('')||'<tr><td colspan="6" class="empty">No foundations match</td></tr>';
+  if(cy)graph();
+}
+
+function select(ein){
+  selected=ein;const f=D.funders.find(x=>x.ein===ein);if(!f)return;
+  document.querySelectorAll('#rows tr').forEach(tr=>tr.classList.toggle('sel',tr.dataset.ein===ein));
+  const years=[...new Set(f.grants.map(g=>g[1]))].sort(),orgs=D.orgs.filter(o=>f.set.has(o.ein));
+  const cell={};let max=1;
+  f.grants.forEach(g=>{const k=g[0]+'|'+g[1];cell[k]=(cell[k]||0)+g[2];max=Math.max(max,cell[k])});
+  const shade=v=>v?'background:rgba(11,107,104,'+(0.12+0.5*Math.log10(1+v)/Math.log10(1+max)).toFixed(2)+')':'';
+  $('#detail').innerHTML=
+   '<h2>'+esc(f.nm)+'</h2><div class="sub">EIN '+f.ein.slice(0,2)+'-'+f.ein.slice(2)+' \u00b7 <a target="_blank" rel="noopener" href="https://projects.propublica.org/nonprofits/organizations/'+f.ein+'">Filings</a>'+(f.existing?' \u00b7 <span class="tag existing">Funds WFP USA</span>':'')+'</div>'+
+   '<div class="stats"><div><b>'+f.peers+' of '+D.peers.length+'</b><span>Peers funded</span></div><div><b>'+usd(f.recent)+'</b><span>'+D.window_start+'\u2013'+D.as_of_tax_year+'</span></div><div><b>'+Math.round(f.relevance*100)+'%</b><span>To school meals</span></div></div>'+
+   '<h3>Giving by organisation and tax year</h3><table class="matrix"><tr><th></th>'+years.map(y=>'<th class="num">'+String(y).slice(2)+'</th>').join('')+'</tr>'+
+   orgs.map(o=>'<tr><td class="org" title="'+esc(o.name)+'">'+esc(short(o.name))+'</td>'+years.map(y=>{const v=cell[o.ein+'|'+y];return '<td class="cell" style="'+shade(v)+'" title="'+(v?full(v):'')+'">'+(v?usd(v).slice(1):'')+'</td>'}).join('')+'</tr>').join('')+'</table>'+
+   '<h3>Grants ('+f.grants.length+')</h3><table class="grants">'+f.grants.slice(0,40).map(g=>'<tr><td>'+g[1]+'</td><td class="num">'+full(g[2])+'</td><td>'+esc(short(D.org[g[0]].name))+(g[3]?'<div class="p">'+esc(g[3].toLowerCase())+'</div>':'')+'</td></tr>').join('')+'</table>'+
+   (f.grants.length>40?'<div class="note">'+(f.grants.length-40)+' earlier grants not shown</div>':'')+
+   (f.leads?'<div class="note">'+f.leads+' name-only matches are held as leads and not counted.</div>':'');
+  if(cy){cy.nodes().removeClass('sel');cy.$id(ein).addClass('sel')}
+}
+const short=n=>n.replace(/ \(.*\)$/,'').replace(/^Friends of the World Food Program Inc$/,'WFP US').replace(/^Cooperative for Assistance and Relief Everywhere Inc$/,'CARE').replace(/ (Inc|Incorporated|Federation Inc|USA Inc|USA)$/,'').replace(/^WFP US$/,'WFP USA');
+
+function tab(t){
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  ['list','net','method'].forEach(x=>$('#tab-'+x).hidden=x!==t);
+  $('#detail').hidden=t==='method';
+  if(t==='net')graph();
+}
+
+function graph(){
+  const fs=visible().filter(f=>f.peers>=3).slice(0,60),els=[];
+  const used=new Set(fs.flatMap(f=>[...f.set]));
+  D.orgs.filter(o=>used.has(o.ein)).forEach(o=>els.push({data:{id:o.ein,label:short(o.name),kind:o.reference?'ref':o.focus?'focus':'peer'}}));
+  fs.forEach(f=>{
+    els.push({data:{id:f.ein,label:f.nm.replace(/ (Charitable )?(Foundation|Fdn)( Inc)?$/i,''),kind:f.existing?'old':'new',size:14+6*Math.log10(1+f.recent)}});
+    const sum={};f.grants.forEach(g=>sum[g[0]]=(sum[g[0]]||0)+g[2]);
+    Object.entries(sum).forEach(([o,v])=>els.push({data:{id:f.ein+'-'+o,source:f.ein,target:o,w:0.6+0.7*Math.log10(1+v)}}));
+  });
+  if(cy)cy.destroy();
+  cy=cytoscape({container:$('#cy'),elements:els,wheelSensitivity:0.3,
+    style:[
+      {selector:'node',style:{label:'data(label)','font-size':10,'font-family':'Inter,Segoe UI,system-ui,sans-serif',color:'#1a1c1e','text-wrap':'wrap','text-max-width':110,'text-valign':'bottom','text-margin-y':4,width:'data(size)',height:'data(size)','background-color':'#0b6b68'}},
+      {selector:'node[kind="old"]',style:{'background-color':'#9aa0a4'}},
+      {selector:'node[kind="peer"],node[kind="focus"],node[kind="ref"]',style:{shape:'round-rectangle',width:30,height:30,'font-size':12,'font-weight':600,'background-color':'#1a1c1e'}},
+      {selector:'node[kind="focus"]',style:{'background-color':'#b86a12'}},
+      {selector:'node[kind="ref"]',style:{'background-color':'#fff','border-width':2,'border-color':'#1a1c1e'}},
+      {selector:'edge',style:{width:'data(w)','line-color':'#c9c5b8','curve-style':'straight',opacity:.7}},
+      {selector:'.dim',style:{opacity:.12}},
+      {selector:'node.sel',style:{'border-width':3,'border-color':'#b86a12'}}],
+    layout:{name:'cose',animate:false,nodeRepulsion:n=>D.org[n.id()]?2400000:500000,idealEdgeLength:()=>170,edgeElasticity:()=>40,nodeOverlap:40,gravity:.25,numIter:2500,padding:40,randomize:true}});
+  cy.on('tap','node',e=>{const n=e.target;cy.elements().addClass('dim');n.closedNeighborhood().removeClass('dim');if(!D.org[n.id()])select(n.id())});
+  cy.on('tap',e=>{if(e.target===cy)cy.elements().removeClass('dim')});
+  if(selected)cy.$id(selected).addClass('sel');
+}
+
+function method(){
+  const v=D.validation,r=v.rate_by_peers_funded;
+  $('#tab-method').innerHTML=
+   '<h2>Ranking</h2><p>Private foundations are ranked by how many peer organisations they fund, then by what they paid to those peers in '+D.window_start+'\u2013'+D.as_of_tax_year+'. Only grants matched to a recipient by EIN or by exact name and place are counted.</p>'+
+   '<h2>Why this order</h2><p>With every grant to World Food Program USA hidden, the share of foundations that fund it rises with the number of peers they fund.</p>'+
+   '<table><tr><th>Peers funded</th><th>Foundations</th><th>Also fund WFP USA</th></tr>'+Object.entries(r).map(([k,x])=>'<tr><td>'+k+'</td><td>'+x.funders+'</td><td><span class="bar" style="width:'+Math.round(x.rate*200)+'px"></span>'+(x.rate*100).toFixed(1)+'%</td></tr>').join('')+'</table>'+
+   '<p>Of the top 20 by this ranking, '+Math.round(v.top20*20)+' fund WFP USA. The pool average is '+(v.base_rate*100).toFixed(1)+'%. A weighted score tried first did no better than chance on the same test. <a style="color:var(--teal)" href="https://github.com/lgtwin/prospect-map/blob/main/docs/VALIDATION.md">Full results and limits</a></p>'+
+   '<h2>Not used</h2><p>Home addresses, wealth estimates, political contribution records and social-media profiles. Donor-advised fund sponsors, community foundations and giving platforms are left out because they pass on gifts from unnamed donors.</p>';
+}
+</script>
+</body>
+</html>
