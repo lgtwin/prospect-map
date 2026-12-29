@@ -1,0 +1,25 @@
+{
+  "_comment": "EINs confirmed against the ProPublica Nonprofit Explorer API on 2026-12-29.",
+  "existing_supporter_reference": {
+    "ein": "133843435",
+    "name": "Friends of the World Food Program Inc (World Food Program USA)",
+    "note": "Funders of this organisation already support WFP. They are labelled as existing supporters and left out of the new-prospect list."
+  },
+  "topics": [
+    {
+      "slug": "school-meals",
+      "name": "School meals and child nutrition",
+      "keywords": ["school meals", "school feeding", "child nutrition", "child hunger"],
+      "peers": [
+        {"ein": "331215331", "name": "Mary's Meals USA Inc"},
+        {"ein": "205094658", "name": "Global Child Nutrition Foundation"},
+        {"ein": "521367538", "name": "Share Our Strength"},
+        {"ein": "060726487", "name": "Save the Children Federation Inc"},
+        {"ein": "133327220", "name": "Action Against Hunger USA"},
+        {"ein": "161541024", "name": "Rise Against Hunger"},
+        {"ein": "273521132", "name": "World Central Kitchen Incorporated"},
+        {"ein": "131685039", "name": "Cooperative for Assistance and Relief Everywhere Inc (CARE)"}
+      ]
+    }
+  ]
+}
