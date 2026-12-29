@@ -1,0 +1,93 @@
+{
+  "topic": "school-meals",
+  "dataset_version": "2026.09.0",
+  "collected_at": "2026-12-29T14:57:31Z",
+  "since_tax_year": 2018,
+  "rows": 16186,
+  "by_match_tier": {
+    "C": 8421,
+    "A": 3896,
+    "B": 3271,
+    "D": 598
+  },
+  "by_funder_form_type": {
+    "990PF": 12223,
+    "990": 3963
+  },
+  "by_tax_year": {
+    "2018": 412,
+    "2019": 408,
+    "2020": 2377,
+    "2021": 1203,
+    "2022": 4037,
+    "2023": 3124,
+    "2024": 2894,
+    "2025": 1702,
+    "2026": 29
+  },
+  "recipients": [
+    {
+      "ein": "060726487",
+      "name": "Save the Children Federation Inc",
+      "grants": 2478,
+      "paid_usd": 649803085,
+      "funders": 823
+    },
+    {
+      "ein": "131685039",
+      "name": "Cooperative for Assistance and Relief Everywhere Inc (CARE)",
+      "grants": 1103,
+      "paid_usd": 351685909,
+      "funders": 308
+    },
+    {
+      "ein": "133327220",
+      "name": "Action Against Hunger USA",
+      "grants": 718,
+      "paid_usd": 39360166,
+      "funders": 287
+    },
+    {
+      "ein": "133843435",
+      "name": "Friends of the World Food Program Inc (World Food Program USA)",
+      "grants": 697,
+      "paid_usd": 116041595,
+      "funders": 216
+    },
+    {
+      "ein": "161541024",
+      "name": "Rise Against Hunger",
+      "grants": 373,
+      "paid_usd": 28244070,
+      "funders": 163
+    },
+    {
+      "ein": "205094658",
+      "name": "Global Child Nutrition Foundation",
+      "grants": 21,
+      "paid_usd": 1153018,
+      "funders": 10
+    },
+    {
+      "ein": "273521132",
+      "name": "World Central Kitchen Incorporated",
+      "grants": 9322,
+      "paid_usd": 636566080,
+      "funders": 4011
+    },
+    {
+      "ein": "331215331",
+      "name": "Mary's Meals USA Inc",
+      "grants": 271,
+      "paid_usd": 36442093,
+      "funders": 98
+    },
+    {
+      "ein": "521367538",
+      "name": "Share Our Strength",
+      "grants": 1203,
+      "paid_usd": 183636149,
+      "funders": 539
+    }
+  ]
+}
