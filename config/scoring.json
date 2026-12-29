@@ -1,9 +1,29 @@
 {
   "_comment": "Starting weights. They are checked by a backtest and a sensitivity run before any ranking is published.",
-  "weights": {"giving": 0.5, "relevance": 0.3, "overlap": 0.2},
+  "weights": {
+    "giving": 0.5,
+    "relevance": 0.3,
+    "overlap": 0.2
+  },
   "giving_window_tax_years": 3,
   "overlap_full_score_at_peers": 4,
   "min_match_tier": "B",
-  "prospect_form_types": ["990PF"],
-  "intermediary_note": "Donor-advised fund sponsors, community foundations and workplace-giving platforms file Form 990 and pass money on for many unnamed donors. They are labelled as intermediaries and are not ranked as prospects."
+  "prospect_form_types": [
+    "990PF"
+  ],
+  "intermediary_note": "Donor-advised fund sponsors, community foundations and workplace-giving platforms file Form 990 and pass money on for many unnamed donors. They are labelled as intermediaries and are not ranked as prospects.",
+  "giving_full_score_usd": 1000000,
+  "overlap_min_usd_per_peer": 5000,
+  "relevance_keywords": [
+    "school meal",
+    "school feeding",
+    "school lunch",
+    "child nutrition",
+    "childhood hunger",
+    "child hunger",
+    "feeding",
+    "nutrition",
+    "hunger",
+    "meals"
+  ]
 }

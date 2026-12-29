@@ -1,0 +1,990 @@
+{
+  "topic": "school-meals",
+  "cutoff_tax_year": 2023,
+  "outcome_tax_years": [
+    2024,
+    2025
+  ],
+  "outcome": "confirmed grant to a focus peer in the outcome years",
+  "all_funders": {
+    "funders": 763,
+    "base_rate": 0.09,
+    "random_top20": {
+      "mean": 0.09,
+      "p95": 0.2,
+      "max": 0.35
+    },
+    "combined_score": {
+      "top20": 0.5,
+      "top50": 0.46,
+      "top100": 0.43
+    },
+    "giving_only": {
+      "top20": 0.25,
+      "top50": 0.16,
+      "top100": 0.16
+    },
+    "relevance_only": {
+      "top20": 0.15,
+      "top50": 0.2,
+      "top100": 0.17
+    },
+    "overlap_only": {
+      "top20": 0.2,
+      "top50": 0.18,
+      "top100": 0.18
+    }
+  },
+  "new_only": {
+    "funders": 462,
+    "base_rate": 0.006,
+    "random_top20": {
+      "mean": 0.006,
+      "p95": 0.05,
+      "max": 0.1
+    },
+    "combined_score": {
+      "top20": 0.05,
+      "top50": 0.02,
+      "top100": 0.01
+    },
+    "giving_only": {
+      "top20": 0.05,
+      "top50": 0.02,
+      "top100": 0.01
+    },
+    "relevance_only": {
+      "top20": 0.0,
+      "top50": 0.02,
+      "top100": 0.01
+    },
+    "overlap_only": {
+      "top20": 0.05,
+      "top50": 0.02,
+      "top100": 0.01
+    }
+  },
+  "held_out": [
+    {
+      "target": "Save the Children Federation Inc",
+      "funders_ranked": 599,
+      "target_funders_in_pool": 107,
+      "base_rate": 0.179,
+      "random_top20_p95": 0.3,
+      "combined_score": {
+        "top20": 0.1,
+        "top50": 0.08,
+        "top100": 0.1
+      },
+      "peers_funded_count": {
+        "top20": 0.95,
+        "top50": 0.82,
+        "top100": 0.54
+      },
+      "giving_only": {
+        "top20": 0.3,
+        "top50": 0.24,
+        "top100": 0.19
+      },
+      "rate_by_peers_funded": {
+        "1": {
+          "funders": 533,
+          "rate": 0.109
+        },
+        "2": {
+          "funders": 33,
+          "rate": 0.515
+        },
+        "3": {
+          "funders": 19,
+          "rate": 0.947
+        },
+        "4+": {
+          "funders": 14,
+          "rate": 1.0
+        }
+      }
+    },
+    {
+      "target": "Cooperative for Assistance and Relief Everywhere Inc (CARE)",
+      "funders_ranked": 941,
+      "target_funders_in_pool": 40,
+      "base_rate": 0.043,
+      "random_top20_p95": 0.15,
+      "combined_score": {
+        "top20": 0.1,
+        "top50": 0.06,
+        "top100": 0.06
+      },
+      "peers_funded_count": {
+        "top20": 0.55,
+        "top50": 0.5,
+        "top100": 0.28
+      },
+      "giving_only": {
+        "top20": 0.2,
+        "top50": 0.18,
+        "top100": 0.12
+      },
+      "rate_by_peers_funded": {
+        "1": {
+          "funders": 828,
+          "rate": 0.013
+        },
+        "2": {
+          "funders": 71,
+          "rate": 0.113
+        },
+        "3": {
+          "funders": 20,
+          "rate": 0.5
+        },
+        "4+": {
+          "funders": 22,
+          "rate": 0.5
+        }
+      }
+    },
+    {
+      "target": "Action Against Hunger USA",
+      "funders_ranked": 913,
+      "target_funders_in_pool": 42,
+      "base_rate": 0.046,
+      "random_top20_p95": 0.15,
+      "combined_score": {
+        "top20": 0.0,
+        "top50": 0.02,
+        "top100": 0.04
+      },
+      "peers_funded_count": {
+        "top20": 0.7,
+        "top50": 0.58,
+        "top100": 0.34
+      },
+      "giving_only": {
+        "top20": 0.05,
+        "top50": 0.14,
+        "top100": 0.09
+      },
+      "rate_by_peers_funded": {
+        "1": {
+          "funders": 797,
+          "rate": 0.01
+        },
+        "2": {
+          "funders": 71,
+          "rate": 0.07
+        },
+        "3": {
+          "funders": 28,
+          "rate": 0.536
+        },
+        "4+": {
+          "funders": 17,
+          "rate": 0.824
+        }
+      }
+    },
+    {
+      "target": "Friends of the World Food Program Inc (World Food Program USA)",
+      "funders_ranked": 972,
+      "target_funders_in_pool": 60,
+      "base_rate": 0.062,
+      "random_top20_p95": 0.15,
+      "combined_score": {
+        "top20": 0.05,
+        "top50": 0.06,
+        "top100": 0.07
+      },
+      "peers_funded_count": {
+        "top20": 0.7,
+        "top50": 0.56,
+        "top100": 0.36
+      },
+      "giving_only": {
+        "top20": 0.2,
+        "top50": 0.16,
+        "top100": 0.12
+      },
+      "rate_by_peers_funded": {
+        "1": {
+          "funders": 848,
+          "rate": 0.027
+        },
+        "2": {
+          "funders": 74,
+          "rate": 0.122
+        },
+        "3": {
+          "funders": 18,
+          "rate": 0.389
+        },
+        "4+": {
+          "funders": 32,
+          "rate": 0.656
+        }
+      }
+    },
+    {
+      "target": "Rise Against Hunger",
+      "funders_ranked": 909,
+      "target_funders_in_pool": 32,
+      "base_rate": 0.035,
+      "random_top20_p95": 0.1,
+      "combined_score": {
+        "top20": 0.0,
+        "top50": 0.0,
+        "top100": 0.03
+      },
+      "peers_funded_count": {
+        "top20": 0.45,
+        "top50": 0.36,
+        "top100": 0.22
+      },
+      "giving_only": {
+        "top20": 0.05,
+        "top50": 0.06,
+        "top100": 0.04
+      },
+      "rate_by_peers_funded": {
+        "1": {
+          "funders": 795,
+          "rate": 0.013
+        },
+        "2": {
+          "funders": 68,
+          "rate": 0.059
+        },
+        "3": {
+          "funders": 21,
+          "rate": 0.333
+        },
+        "4+": {
+          "funders": 25,
+          "rate": 0.44
+        }
+      }
+    },
+    {
+      "target": "Global Child Nutrition Foundation",
+      "funders_ranked": 971,
+      "target_funders_in_pool": 4,
+      "base_rate": 0.004,
+      "random_top20_p95": 0.05,
+      "combined_score": {
+        "top20": 0.0,
+        "top50": 0.0,
+        "top100": 0.0
+      },
+      "peers_funded_count": {
+        "top20": 0.0,
+        "top50": 0.06,
+        "top100": 0.03
+      },
+      "giving_only": {
+        "top20": 0.0,
+        "top50": 0.0,
+        "top100": 0.0
+      },
+      "rate_by_peers_funded": {
+        "1": {
+          "funders": 848,
+          "rate": 0.001
+        },
+        "2": {
+          "funders": 73,
+          "rate": 0.0
+        },
+        "3": {
+          "funders": 19,
+          "rate": 0.053
+        },
+        "4+": {
+          "funders": 31,
+          "rate": 0.065
+        }
+      }
+    },
+    {
+      "target": "World Central Kitchen Incorporated",
+      "funders_ranked": 900,
+      "target_funders_in_pool": 13,
+      "base_rate": 0.014,
+      "random_top20_p95": 0.05,
+      "combined_score": {
+        "top20": 0.05,
+        "top50": 0.02,
+        "top100": 0.03
+      },
+      "peers_funded_count": {
+        "top20": 0.05,
+        "top50": 0.08,
+        "top100": 0.05
+      },
+      "giving_only": {
+        "top20": 0.05,
+        "top50": 0.02,
+        "top100": 0.01
+      },
+      "rate_by_peers_funded": {
+        "1": {
+          "funders": 784,
+          "rate": 0.01
+        },
+        "2": {
+          "funders": 67,
+          "rate": 0.015
+        },
+        "3": {
+          "funders": 20,
+          "rate": 0.15
+        },
+        "4+": {
+          "funders": 29,
+          "rate": 0.034
+        }
+      }
+    },
+    {
+      "target": "Mary's Meals USA Inc",
+      "funders_ranked": 951,
+      "target_funders_in_pool": 19,
+      "base_rate": 0.02,
+      "random_top20_p95": 0.1,
+      "combined_score": {
+        "top20": 0.0,
+        "top50": 0.0,
+        "top100": 0.02
+      },
+      "peers_funded_count": {
+        "top20": 0.3,
+        "top50": 0.22,
+        "top100": 0.13
+      },
+      "giving_only": {
+        "top20": 0.0,
+        "top50": 0.04,
+        "top100": 0.02
+      },
+      "rate_by_peers_funded": {
+        "1": {
+          "funders": 833,
+          "rate": 0.007
+        },
+        "2": {
+          "funders": 70,
+          "rate": 0.029
+        },
+        "3": {
+          "funders": 19,
+          "rate": 0.158
+        },
+        "4+": {
+          "funders": 29,
+          "rate": 0.276
+        }
+      }
+    },
+    {
+      "target": "Share Our Strength",
+      "funders_ranked": 744,
+      "target_funders_in_pool": 91,
+      "base_rate": 0.122,
+      "random_top20_p95": 0.25,
+      "combined_score": {
+        "top20": 0.05,
+        "top50": 0.16,
+        "top100": 0.17
+      },
+      "peers_funded_count": {
+        "top20": 0.8,
+        "top50": 0.68,
+        "top100": 0.48
+      },
+      "giving_only": {
+        "top20": 0.35,
+        "top50": 0.2,
+        "top100": 0.16
+      },
+      "rate_by_peers_funded": {
+        "1": {
+          "funders": 666,
+          "rate": 0.069
+        },
+        "2": {
+          "funders": 45,
+          "rate": 0.378
+        },
+        "3": {
+          "funders": 16,
+          "rate": 0.938
+        },
+        "4+": {
+          "funders": 17,
+          "rate": 0.765
+        }
+      }
+    }
+  ],
+  "sensitivity": {
+    "weight_sets": 39,
+    "all_funders_top20_range": {
+      "min": 0.15,
+      "max": 0.55
+    },
+    "new_only_top20_range": {
+      "min": 0.0,
+      "max": 0.05
+    },
+    "all_funders": [
+      {
+        "giving": 0.0,
+        "relevance": 0.0,
+        "overlap": 1.0,
+        "top20": 0.2,
+        "same_as_chosen_top20": 3
+      },
+      {
+        "giving": 0.0,
+        "relevance": 0.2,
+        "overlap": 0.8,
+        "top20": 0.15,
+        "same_as_chosen_top20": 4
+      },
+      {
+        "giving": 0.0,
+        "relevance": 0.3,
+        "overlap": 0.7,
+        "top20": 0.25,
+        "same_as_chosen_top20": 6
+      },
+      {
+        "giving": 0.0,
+        "relevance": 0.4,
+        "overlap": 0.6,
+        "top20": 0.35,
+        "same_as_chosen_top20": 12
+      },
+      {
+        "giving": 0.0,
+        "relevance": 0.5,
+        "overlap": 0.5,
+        "top20": 0.45,
+        "same_as_chosen_top20": 18
+      },
+      {
+        "giving": 0.0,
+        "relevance": 0.6,
+        "overlap": 0.4,
+        "top20": 0.45,
+        "same_as_chosen_top20": 17
+      },
+      {
+        "giving": 0.0,
+        "relevance": 0.8,
+        "overlap": 0.2,
+        "top20": 0.45,
+        "same_as_chosen_top20": 16
+      },
+      {
+        "giving": 0.0,
+        "relevance": 1.0,
+        "overlap": 0.0,
+        "top20": 0.55,
+        "same_as_chosen_top20": 15
+      },
+      {
+        "giving": 0.2,
+        "relevance": 0.0,
+        "overlap": 0.8,
+        "top20": 0.2,
+        "same_as_chosen_top20": 3
+      },
+      {
+        "giving": 0.2,
+        "relevance": 0.2,
+        "overlap": 0.6,
+        "top20": 0.3,
+        "same_as_chosen_top20": 9
+      },
+      {
+        "giving": 0.2,
+        "relevance": 0.3,
+        "overlap": 0.5,
+        "top20": 0.35,
+        "same_as_chosen_top20": 13
+      },
+      {
+        "giving": 0.2,
+        "relevance": 0.4,
+        "overlap": 0.4,
+        "top20": 0.5,
+        "same_as_chosen_top20": 20
+      },
+      {
+        "giving": 0.2,
+        "relevance": 0.5,
+        "overlap": 0.3,
+        "top20": 0.45,
+        "same_as_chosen_top20": 19
+      },
+      {
+        "giving": 0.2,
+        "relevance": 0.6,
+        "overlap": 0.2,
+        "top20": 0.5,
+        "same_as_chosen_top20": 18
+      },
+      {
+        "giving": 0.2,
+        "relevance": 0.8,
+        "overlap": 0.0,
+        "top20": 0.5,
+        "same_as_chosen_top20": 17
+      },
+      {
+        "giving": 0.3,
+        "relevance": 0.0,
+        "overlap": 0.7,
+        "top20": 0.2,
+        "same_as_chosen_top20": 3
+      },
+      {
+        "giving": 0.3,
+        "relevance": 0.2,
+        "overlap": 0.5,
+        "top20": 0.3,
+        "same_as_chosen_top20": 9
+      },
+      {
+        "giving": 0.3,
+        "relevance": 0.3,
+        "overlap": 0.4,
+        "top20": 0.45,
+        "same_as_chosen_top20": 16
+      },
+      {
+        "giving": 0.3,
+        "relevance": 0.4,
+        "overlap": 0.3,
+        "top20": 0.5,
+        "same_as_chosen_top20": 20
+      },
+      {
+        "giving": 0.3,
+        "relevance": 0.5,
+        "overlap": 0.2,
+        "top20": 0.45,
+        "same_as_chosen_top20": 19
+      },
+      {
+        "giving": 0.3,
+        "relevance": 0.6,
+        "overlap": 0.1,
+        "top20": 0.5,
+        "same_as_chosen_top20": 17
+      },
+      {
+        "giving": 0.4,
+        "relevance": 0.0,
+        "overlap": 0.6,
+        "top20": 0.2,
+        "same_as_chosen_top20": 3
+      },
+      {
+        "giving": 0.4,
+        "relevance": 0.2,
+        "overlap": 0.4,
+        "top20": 0.35,
+        "same_as_chosen_top20": 12
+      },
+      {
+        "giving": 0.4,
+        "relevance": 0.3,
+        "overlap": 0.3,
+        "top20": 0.45,
+        "same_as_chosen_top20": 18
+      },
+      {
+        "giving": 0.4,
+        "relevance": 0.4,
+        "overlap": 0.2,
+        "top20": 0.45,
+        "same_as_chosen_top20": 19
+      },
+      {
+        "giving": 0.4,
+        "relevance": 0.5,
+        "overlap": 0.1,
+        "top20": 0.5,
+        "same_as_chosen_top20": 17
+      },
+      {
+        "giving": 0.4,
+        "relevance": 0.6,
+        "overlap": 0.0,
+        "top20": 0.5,
+        "same_as_chosen_top20": 17
+      },
+      {
+        "giving": 0.5,
+        "relevance": 0.0,
+        "overlap": 0.5,
+        "top20": 0.2,
+        "same_as_chosen_top20": 3
+      },
+      {
+        "giving": 0.5,
+        "relevance": 0.2,
+        "overlap": 0.3,
+        "top20": 0.45,
+        "same_as_chosen_top20": 15
+      },
+      {
+        "giving": 0.5,
+        "relevance": 0.3,
+        "overlap": 0.2,
+        "top20": 0.5,
+        "same_as_chosen_top20": 20
+      },
+      {
+        "giving": 0.5,
+        "relevance": 0.4,
+        "overlap": 0.1,
+        "top20": 0.45,
+        "same_as_chosen_top20": 19
+      },
+      {
+        "giving": 0.5,
+        "relevance": 0.5,
+        "overlap": 0.0,
+        "top20": 0.5,
+        "same_as_chosen_top20": 17
+      },
+      {
+        "giving": 0.6,
+        "relevance": 0.0,
+        "overlap": 0.4,
+        "top20": 0.2,
+        "same_as_chosen_top20": 3
+      },
+      {
+        "giving": 0.6,
+        "relevance": 0.2,
+        "overlap": 0.2,
+        "top20": 0.45,
+        "same_as_chosen_top20": 17
+      },
+      {
+        "giving": 0.6,
+        "relevance": 0.3,
+        "overlap": 0.1,
+        "top20": 0.5,
+        "same_as_chosen_top20": 20
+      },
+      {
+        "giving": 0.6,
+        "relevance": 0.4,
+        "overlap": 0.0,
+        "top20": 0.5,
+        "same_as_chosen_top20": 18
+      },
+      {
+        "giving": 0.8,
+        "relevance": 0.0,
+        "overlap": 0.2,
+        "top20": 0.25,
+        "same_as_chosen_top20": 4
+      },
+      {
+        "giving": 0.8,
+        "relevance": 0.2,
+        "overlap": -0.0,
+        "top20": 0.5,
+        "same_as_chosen_top20": 19
+      },
+      {
+        "giving": 1.0,
+        "relevance": 0.0,
+        "overlap": 0.0,
+        "top20": 0.25,
+        "same_as_chosen_top20": 5
+      }
+    ],
+    "new_only": [
+      {
+        "giving": 0.0,
+        "relevance": 0.0,
+        "overlap": 1.0,
+        "top20": 0.05,
+        "same_as_chosen_top20": 9
+      },
+      {
+        "giving": 0.0,
+        "relevance": 0.2,
+        "overlap": 0.8,
+        "top20": 0.05,
+        "same_as_chosen_top20": 15
+      },
+      {
+        "giving": 0.0,
+        "relevance": 0.3,
+        "overlap": 0.7,
+        "top20": 0.05,
+        "same_as_chosen_top20": 16
+      },
+      {
+        "giving": 0.0,
+        "relevance": 0.4,
+        "overlap": 0.6,
+        "top20": 0.05,
+        "same_as_chosen_top20": 12
+      },
+      {
+        "giving": 0.0,
+        "relevance": 0.5,
+        "overlap": 0.5,
+        "top20": 0.05,
+        "same_as_chosen_top20": 11
+      },
+      {
+        "giving": 0.0,
+        "relevance": 0.6,
+        "overlap": 0.4,
+        "top20": 0.0,
+        "same_as_chosen_top20": 10
+      },
+      {
+        "giving": 0.0,
+        "relevance": 0.8,
+        "overlap": 0.2,
+        "top20": 0.0,
+        "same_as_chosen_top20": 10
+      },
+      {
+        "giving": 0.0,
+        "relevance": 1.0,
+        "overlap": 0.0,
+        "top20": 0.0,
+        "same_as_chosen_top20": 10
+      },
+      {
+        "giving": 0.2,
+        "relevance": 0.0,
+        "overlap": 0.8,
+        "top20": 0.05,
+        "same_as_chosen_top20": 9
+      },
+      {
+        "giving": 0.2,
+        "relevance": 0.2,
+        "overlap": 0.6,
+        "top20": 0.05,
+        "same_as_chosen_top20": 16
+      },
+      {
+        "giving": 0.2,
+        "relevance": 0.3,
+        "overlap": 0.5,
+        "top20": 0.05,
+        "same_as_chosen_top20": 16
+      },
+      {
+        "giving": 0.2,
+        "relevance": 0.4,
+        "overlap": 0.4,
+        "top20": 0.05,
+        "same_as_chosen_top20": 14
+      },
+      {
+        "giving": 0.2,
+        "relevance": 0.5,
+        "overlap": 0.3,
+        "top20": 0.05,
+        "same_as_chosen_top20": 12
+      },
+      {
+        "giving": 0.2,
+        "relevance": 0.6,
+        "overlap": 0.2,
+        "top20": 0.0,
+        "same_as_chosen_top20": 11
+      },
+      {
+        "giving": 0.2,
+        "relevance": 0.8,
+        "overlap": 0.0,
+        "top20": 0.0,
+        "same_as_chosen_top20": 11
+      },
+      {
+        "giving": 0.3,
+        "relevance": 0.0,
+        "overlap": 0.7,
+        "top20": 0.05,
+        "same_as_chosen_top20": 9
+      },
+      {
+        "giving": 0.3,
+        "relevance": 0.2,
+        "overlap": 0.5,
+        "top20": 0.05,
+        "same_as_chosen_top20": 16
+      },
+      {
+        "giving": 0.3,
+        "relevance": 0.3,
+        "overlap": 0.4,
+        "top20": 0.05,
+        "same_as_chosen_top20": 18
+      },
+      {
+        "giving": 0.3,
+        "relevance": 0.4,
+        "overlap": 0.3,
+        "top20": 0.05,
+        "same_as_chosen_top20": 15
+      },
+      {
+        "giving": 0.3,
+        "relevance": 0.5,
+        "overlap": 0.2,
+        "top20": 0.05,
+        "same_as_chosen_top20": 12
+      },
+      {
+        "giving": 0.3,
+        "relevance": 0.6,
+        "overlap": 0.1,
+        "top20": 0.0,
+        "same_as_chosen_top20": 11
+      },
+      {
+        "giving": 0.4,
+        "relevance": 0.0,
+        "overlap": 0.6,
+        "top20": 0.05,
+        "same_as_chosen_top20": 9
+      },
+      {
+        "giving": 0.4,
+        "relevance": 0.2,
+        "overlap": 0.4,
+        "top20": 0.05,
+        "same_as_chosen_top20": 16
+      },
+      {
+        "giving": 0.4,
+        "relevance": 0.3,
+        "overlap": 0.3,
+        "top20": 0.05,
+        "same_as_chosen_top20": 18
+      },
+      {
+        "giving": 0.4,
+        "relevance": 0.4,
+        "overlap": 0.2,
+        "top20": 0.05,
+        "same_as_chosen_top20": 17
+      },
+      {
+        "giving": 0.4,
+        "relevance": 0.5,
+        "overlap": 0.1,
+        "top20": 0.05,
+        "same_as_chosen_top20": 13
+      },
+      {
+        "giving": 0.4,
+        "relevance": 0.6,
+        "overlap": 0.0,
+        "top20": 0.0,
+        "same_as_chosen_top20": 11
+      },
+      {
+        "giving": 0.5,
+        "relevance": 0.0,
+        "overlap": 0.5,
+        "top20": 0.05,
+        "same_as_chosen_top20": 9
+      },
+      {
+        "giving": 0.5,
+        "relevance": 0.2,
+        "overlap": 0.3,
+        "top20": 0.05,
+        "same_as_chosen_top20": 14
+      },
+      {
+        "giving": 0.5,
+        "relevance": 0.3,
+        "overlap": 0.2,
+        "top20": 0.05,
+        "same_as_chosen_top20": 20
+      },
+      {
+        "giving": 0.5,
+        "relevance": 0.4,
+        "overlap": 0.1,
+        "top20": 0.05,
+        "same_as_chosen_top20": 17
+      },
+      {
+        "giving": 0.5,
+        "relevance": 0.5,
+        "overlap": 0.0,
+        "top20": 0.05,
+        "same_as_chosen_top20": 17
+      },
+      {
+        "giving": 0.6,
+        "relevance": 0.0,
+        "overlap": 0.4,
+        "top20": 0.05,
+        "same_as_chosen_top20": 9
+      },
+      {
+        "giving": 0.6,
+        "relevance": 0.2,
+        "overlap": 0.2,
+        "top20": 0.05,
+        "same_as_chosen_top20": 12
+      },
+      {
+        "giving": 0.6,
+        "relevance": 0.3,
+        "overlap": 0.1,
+        "top20": 0.05,
+        "same_as_chosen_top20": 16
+      },
+      {
+        "giving": 0.6,
+        "relevance": 0.4,
+        "overlap": 0.0,
+        "top20": 0.05,
+        "same_as_chosen_top20": 17
+      },
+      {
+        "giving": 0.8,
+        "relevance": 0.0,
+        "overlap": 0.2,
+        "top20": 0.05,
+        "same_as_chosen_top20": 8
+      },
+      {
+        "giving": 0.8,
+        "relevance": 0.2,
+        "overlap": -0.0,
+        "top20": 0.05,
+        "same_as_chosen_top20": 9
+      },
+      {
+        "giving": 1.0,
+        "relevance": 0.0,
+        "overlap": 0.0,
+        "top20": 0.05,
+        "same_as_chosen_top20": 7
+      }
+    ]
+  }
+}
