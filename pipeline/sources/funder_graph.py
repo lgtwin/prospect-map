@@ -50,7 +50,7 @@ def grants_to_peers(
     placeholders = ", ".join("?" for _ in eins)
     query = f"""
         SELECT {_COLUMNS}
-        FROM read_parquet(?, hive_partitioning = 1, union_by_name = true)
+        FROM read_parquet(?, hive_partitioning = 0, union_by_name = true)
         WHERE recipient_ein_resolved IN ({placeholders})
           AND amount_type = 'paid'
           AND tax_year >= ?

@@ -9,17 +9,55 @@
     {
       "slug": "school-meals",
       "name": "School meals and child nutrition",
-      "keywords": ["school meals", "school feeding", "child nutrition", "child hunger"],
+      "keywords": [
+        "school meals",
+        "school feeding",
+        "child nutrition",
+        "child hunger"
+      ],
       "peers": [
-        {"ein": "331215331", "name": "Mary's Meals USA Inc"},
-        {"ein": "205094658", "name": "Global Child Nutrition Foundation"},
-        {"ein": "521367538", "name": "Share Our Strength"},
-        {"ein": "060726487", "name": "Save the Children Federation Inc"},
-        {"ein": "133327220", "name": "Action Against Hunger USA"},
-        {"ein": "161541024", "name": "Rise Against Hunger"},
-        {"ein": "273521132", "name": "World Central Kitchen Incorporated"},
-        {"ein": "131685039", "name": "Cooperative for Assistance and Relief Everywhere Inc (CARE)"}
-      ]
+        {
+          "ein": "331215331",
+          "name": "Mary's Meals USA Inc",
+          "focus": true
+        },
+        {
+          "ein": "205094658",
+          "name": "Global Child Nutrition Foundation",
+          "focus": true
+        },
+        {
+          "ein": "521367538",
+          "name": "Share Our Strength",
+          "focus": true
+        },
+        {
+          "ein": "060726487",
+          "name": "Save the Children Federation Inc",
+          "focus": false
+        },
+        {
+          "ein": "133327220",
+          "name": "Action Against Hunger USA",
+          "focus": false
+        },
+        {
+          "ein": "161541024",
+          "name": "Rise Against Hunger",
+          "focus": false
+        },
+        {
+          "ein": "273521132",
+          "name": "World Central Kitchen Incorporated",
+          "focus": false
+        },
+        {
+          "ein": "131685039",
+          "name": "Cooperative for Assistance and Relief Everywhere Inc (CARE)",
+          "focus": false
+        }
+      ],
+      "_focus_note": "focus=true marks organisations whose work is mainly school meals or child nutrition. Grants to them count more towards topic relevance."
     }
   ]
 }
