@@ -1,0 +1,648 @@
+{
+  "dataset_version": "2026.09.0",
+  "cutoff_tax_year": 2021,
+  "confirmed_private_foundation_grants": 3821805,
+  "funder_recipient_pairs": 1574778,
+  "foundations": 82185,
+  "recipients": 397561,
+  "rules": {
+    "min_funders": 20,
+    "min_shared_funders": 3,
+    "smoothing": 20
+  },
+  "time_split": {
+    "Friends of the World Food Program Inc (World Food Program USA)": {
+      "train_funders": 32,
+      "candidates": 63634,
+      "new_funders_after_cutoff": 40,
+      "expected_random": {
+        "top20": 0.01,
+        "top50": 0.03,
+        "top100": 0.06,
+        "top500": 0.31
+      },
+      "data_peers_20": {
+        "top20": 8,
+        "top50": 13,
+        "top100": 16,
+        "top500": 25
+      },
+      "hand_picked_peers": {
+        "top20": 5,
+        "top50": 11,
+        "top100": 15,
+        "top500": 25
+      },
+      "breadth_only": {
+        "top20": 8,
+        "top50": 14,
+        "top100": 19,
+        "top500": 24
+      },
+      "giving_only": {
+        "top20": 2,
+        "top50": 3,
+        "top100": 6,
+        "top500": 15
+      },
+      "data_peers_50": {
+        "top20": 7,
+        "top50": 15,
+        "top100": 20,
+        "top500": 29
+      },
+      "data_peers_100": {
+        "top20": 7,
+        "top50": 16,
+        "top100": 19,
+        "top500": 27
+      }
+    },
+    "Mary's Meals USA Inc": {
+      "train_funders": 24,
+      "candidates": 63642,
+      "new_funders_after_cutoff": 15,
+      "expected_random": {
+        "top20": 0.0,
+        "top50": 0.01,
+        "top100": 0.02,
+        "top500": 0.12
+      },
+      "data_peers_20": {
+        "top20": 4,
+        "top50": 4,
+        "top100": 5,
+        "top500": 5
+      },
+      "hand_picked_peers": {
+        "top20": 1,
+        "top50": 4,
+        "top100": 5,
+        "top500": 6
+      },
+      "breadth_only": {
+        "top20": 5,
+        "top50": 5,
+        "top100": 5,
+        "top500": 6
+      },
+      "giving_only": {
+        "top20": 1,
+        "top50": 1,
+        "top100": 1,
+        "top500": 5
+      },
+      "data_peers_50": {
+        "top20": 4,
+        "top50": 5,
+        "top100": 5,
+        "top500": 5
+      },
+      "data_peers_100": {
+        "top20": 4,
+        "top50": 4,
+        "top100": 5,
+        "top500": 7
+      }
+    },
+    "Global Child Nutrition Foundation": {
+      "train_funders": 4,
+      "candidates": 63662,
+      "new_funders_after_cutoff": 2,
+      "expected_random": {
+        "top20": 0.0,
+        "top50": 0.0,
+        "top100": 0.0,
+        "top500": 0.02
+      },
+      "data_peers_20": {
+        "top20": 1,
+        "top50": 2,
+        "top100": 2,
+        "top500": 2
+      },
+      "hand_picked_peers": {
+        "top20": 0,
+        "top50": 1,
+        "top100": 2,
+        "top500": 2
+      },
+      "breadth_only": {
+        "top20": 0,
+        "top50": 1,
+        "top100": 2,
+        "top500": 2
+      },
+      "giving_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 1,
+        "top500": 2
+      },
+      "data_peers_50": {
+        "top20": 1,
+        "top50": 2,
+        "top100": 2,
+        "top500": 2
+      },
+      "data_peers_100": {
+        "top20": 1,
+        "top50": 2,
+        "top100": 2,
+        "top500": 2
+      }
+    },
+    "Share Our Strength": {
+      "train_funders": 213,
+      "candidates": 63453,
+      "new_funders_after_cutoff": 93,
+      "expected_random": {
+        "top20": 0.03,
+        "top50": 0.07,
+        "top100": 0.15,
+        "top500": 0.73
+      },
+      "data_peers_20": {
+        "top20": 8,
+        "top50": 13,
+        "top100": 14,
+        "top500": 20
+      },
+      "hand_picked_peers": {
+        "top20": 5,
+        "top50": 10,
+        "top100": 11,
+        "top500": 14
+      },
+      "breadth_only": {
+        "top20": 7,
+        "top50": 10,
+        "top100": 14,
+        "top500": 20
+      },
+      "giving_only": {
+        "top20": 2,
+        "top50": 2,
+        "top100": 4,
+        "top500": 9
+      },
+      "data_peers_50": {
+        "top20": 11,
+        "top50": 14,
+        "top100": 15,
+        "top500": 23
+      },
+      "data_peers_100": {
+        "top20": 9,
+        "top50": 13,
+        "top100": 17,
+        "top500": 24
+      }
+    },
+    "Save the Children Federation Inc": {
+      "train_funders": 184,
+      "candidates": 63482,
+      "new_funders_after_cutoff": 240,
+      "expected_random": {
+        "top20": 0.08,
+        "top50": 0.19,
+        "top100": 0.38,
+        "top500": 1.89
+      },
+      "data_peers_20": {
+        "top20": 8,
+        "top50": 21,
+        "top100": 25,
+        "top500": 43
+      },
+      "hand_picked_peers": {
+        "top20": 9,
+        "top50": 16,
+        "top100": 22,
+        "top500": 40
+      },
+      "breadth_only": {
+        "top20": 8,
+        "top50": 15,
+        "top100": 22,
+        "top500": 58
+      },
+      "giving_only": {
+        "top20": 1,
+        "top50": 6,
+        "top100": 16,
+        "top500": 30
+      },
+      "data_peers_50": {
+        "top20": 11,
+        "top50": 23,
+        "top100": 34,
+        "top500": 57
+      },
+      "data_peers_100": {
+        "top20": 11,
+        "top50": 22,
+        "top100": 31,
+        "top500": 64
+      }
+    },
+    "Action Against Hunger USA": {
+      "train_funders": 56,
+      "candidates": 63610,
+      "new_funders_after_cutoff": 38,
+      "expected_random": {
+        "top20": 0.01,
+        "top50": 0.03,
+        "top100": 0.06,
+        "top500": 0.3
+      },
+      "data_peers_20": {
+        "top20": 6,
+        "top50": 7,
+        "top100": 9,
+        "top500": 12
+      },
+      "hand_picked_peers": {
+        "top20": 4,
+        "top50": 4,
+        "top100": 7,
+        "top500": 11
+      },
+      "breadth_only": {
+        "top20": 6,
+        "top50": 8,
+        "top100": 10,
+        "top500": 14
+      },
+      "giving_only": {
+        "top20": 2,
+        "top50": 2,
+        "top100": 3,
+        "top500": 6
+      },
+      "data_peers_50": {
+        "top20": 5,
+        "top50": 10,
+        "top100": 11,
+        "top500": 12
+      },
+      "data_peers_100": {
+        "top20": 5,
+        "top50": 10,
+        "top100": 11,
+        "top500": 14
+      }
+    },
+    "Rise Against Hunger": {
+      "train_funders": 42,
+      "candidates": 63624,
+      "new_funders_after_cutoff": 44,
+      "expected_random": {
+        "top20": 0.01,
+        "top50": 0.03,
+        "top100": 0.07,
+        "top500": 0.35
+      },
+      "data_peers_20": {
+        "top20": 6,
+        "top50": 9,
+        "top100": 9,
+        "top500": 11
+      },
+      "hand_picked_peers": {
+        "top20": 4,
+        "top50": 7,
+        "top100": 8,
+        "top500": 8
+      },
+      "breadth_only": {
+        "top20": 7,
+        "top50": 9,
+        "top100": 11,
+        "top500": 12
+      },
+      "giving_only": {
+        "top20": 1,
+        "top50": 1,
+        "top100": 2,
+        "top500": 7
+      },
+      "data_peers_50": {
+        "top20": 7,
+        "top50": 9,
+        "top100": 10,
+        "top500": 13
+      },
+      "data_peers_100": {
+        "top20": 7,
+        "top50": 10,
+        "top100": 10,
+        "top500": 12
+      }
+    },
+    "World Central Kitchen Incorporated": {
+      "train_funders": 0,
+      "candidates": 63666,
+      "new_funders_after_cutoff": 71,
+      "expected_random": {
+        "top20": 0.02,
+        "top50": 0.06,
+        "top100": 0.11,
+        "top500": 0.56
+      },
+      "data_peers_20": {
+        "top20": 0,
+        "top50": 2,
+        "top100": 3,
+        "top500": 5
+      },
+      "hand_picked_peers": {
+        "top20": 0,
+        "top50": 1,
+        "top100": 3,
+        "top500": 6
+      },
+      "breadth_only": {
+        "top20": 1,
+        "top50": 4,
+        "top100": 5,
+        "top500": 6
+      },
+      "giving_only": {
+        "top20": 0,
+        "top50": 2,
+        "top100": 3,
+        "top500": 5
+      },
+      "data_peers_50": {
+        "top20": 0,
+        "top50": 2,
+        "top100": 3,
+        "top500": 5
+      },
+      "data_peers_100": {
+        "top20": 0,
+        "top50": 2,
+        "top100": 3,
+        "top500": 5
+      }
+    },
+    "Cooperative for Assistance and Relief Everywhere Inc (CARE)": {
+      "train_funders": 34,
+      "candidates": 63632,
+      "new_funders_after_cutoff": 32,
+      "expected_random": {
+        "top20": 0.01,
+        "top50": 0.03,
+        "top100": 0.05,
+        "top500": 0.25
+      },
+      "data_peers_20": {
+        "top20": 5,
+        "top50": 9,
+        "top100": 13,
+        "top500": 14
+      },
+      "hand_picked_peers": {
+        "top20": 2,
+        "top50": 6,
+        "top100": 9,
+        "top500": 14
+      },
+      "breadth_only": {
+        "top20": 4,
+        "top50": 7,
+        "top100": 9,
+        "top500": 14
+      },
+      "giving_only": {
+        "top20": 1,
+        "top50": 2,
+        "top100": 5,
+        "top500": 9
+      },
+      "data_peers_50": {
+        "top20": 7,
+        "top50": 10,
+        "top100": 11,
+        "top500": 14
+      },
+      "data_peers_100": {
+        "top20": 6,
+        "top50": 9,
+        "top100": 11,
+        "top500": 15
+      }
+    }
+  },
+  "reference": {
+    "name": "Friends of the World Food Program Inc (World Food Program USA)",
+    "foundations_funding_it": 81,
+    "base_rate": 0.00099,
+    "sectors": [
+      {
+        "ntee_major": "0",
+        "foundations": 4,
+        "also_fund_reference": 1,
+        "rate": 0.25,
+        "lift": 253.66
+      },
+      {
+        "ntee_major": "?",
+        "foundations": 51608,
+        "also_fund_reference": 79,
+        "rate": 0.00153,
+        "lift": 1.55
+      },
+      {
+        "ntee_major": "A",
+        "foundations": 31714,
+        "also_fund_reference": 77,
+        "rate": 0.00243,
+        "lift": 2.46
+      },
+      {
+        "ntee_major": "B",
+        "foundations": 42580,
+        "also_fund_reference": 79,
+        "rate": 0.00186,
+        "lift": 1.88
+      },
+      {
+        "ntee_major": "C",
+        "foundations": 17598,
+        "also_fund_reference": 70,
+        "rate": 0.00398,
+        "lift": 4.04
+      },
+      {
+        "ntee_major": "D",
+        "foundations": 16570,
+        "also_fund_reference": 62,
+        "rate": 0.00374,
+        "lift": 3.8
+      },
+      {
+        "ntee_major": "E",
+        "foundations": 25933,
+        "also_fund_reference": 66,
+        "rate": 0.00255,
+        "lift": 2.58
+      },
+      {
+        "ntee_major": "F",
+        "foundations": 10439,
+        "also_fund_reference": 59,
+        "rate": 0.00565,
+        "lift": 5.73
+      },
+      {
+        "ntee_major": "G",
+        "foundations": 12932,
+        "also_fund_reference": 61,
+        "rate": 0.00472,
+        "lift": 4.79
+      },
+      {
+        "ntee_major": "H",
+        "foundations": 7032,
+        "also_fund_reference": 52,
+        "rate": 0.00739,
+        "lift": 7.5
+      },
+      {
+        "ntee_major": "I",
+        "foundations": 10334,
+        "also_fund_reference": 66,
+        "rate": 0.00639,
+        "lift": 6.48
+      },
+      {
+        "ntee_major": "J",
+        "foundations": 4705,
+        "also_fund_reference": 62,
+        "rate": 0.01318,
+        "lift": 13.37
+      },
+      {
+        "ntee_major": "K",
+        "foundations": 15953,
+        "also_fund_reference": 72,
+        "rate": 0.00451,
+        "lift": 4.58
+      },
+      {
+        "ntee_major": "L",
+        "foundations": 11472,
+        "also_fund_reference": 60,
+        "rate": 0.00523,
+        "lift": 5.31
+      },
+      {
+        "ntee_major": "M",
+        "foundations": 5335,
+        "also_fund_reference": 56,
+        "rate": 0.0105,
+        "lift": 10.65
+      },
+      {
+        "ntee_major": "N",
+        "foundations": 14787,
+        "also_fund_reference": 65,
+        "rate": 0.0044,
+        "lift": 4.46
+      },
+      {
+        "ntee_major": "O",
+        "foundations": 14665,
+        "also_fund_reference": 69,
+        "rate": 0.00471,
+        "lift": 4.77
+      },
+      {
+        "ntee_major": "P",
+        "foundations": 37643,
+        "also_fund_reference": 76,
+        "rate": 0.00202,
+        "lift": 2.05
+      },
+      {
+        "ntee_major": "Q",
+        "foundations": 17162,
+        "also_fund_reference": 77,
+        "rate": 0.00449,
+        "lift": 4.55
+      },
+      {
+        "ntee_major": "R",
+        "foundations": 9368,
+        "also_fund_reference": 71,
+        "rate": 0.00758,
+        "lift": 7.69
+      },
+      {
+        "ntee_major": "S",
+        "foundations": 11892,
+        "also_fund_reference": 66,
+        "rate": 0.00555,
+        "lift": 5.63
+      },
+      {
+        "ntee_major": "T",
+        "foundations": 27752,
+        "also_fund_reference": 74,
+        "rate": 0.00267,
+        "lift": 2.71
+      },
+      {
+        "ntee_major": "U",
+        "foundations": 2596,
+        "also_fund_reference": 48,
+        "rate": 0.01849,
+        "lift": 18.76
+      },
+      {
+        "ntee_major": "V",
+        "foundations": 1943,
+        "also_fund_reference": 34,
+        "rate": 0.0175,
+        "lift": 17.75
+      },
+      {
+        "ntee_major": "W",
+        "foundations": 8067,
+        "also_fund_reference": 56,
+        "rate": 0.00694,
+        "lift": 7.04
+      },
+      {
+        "ntee_major": "X",
+        "foundations": 18771,
+        "also_fund_reference": 63,
+        "rate": 0.00336,
+        "lift": 3.41
+      },
+      {
+        "ntee_major": "Y",
+        "foundations": 710,
+        "also_fund_reference": 31,
+        "rate": 0.04366,
+        "lift": 44.3
+      },
+      {
+        "ntee_major": "Z",
+        "foundations": 6009,
+        "also_fund_reference": 58,
+        "rate": 0.00965,
+        "lift": 9.79
+      },
+      {
+        "ntee_major": "c",
+        "foundations": 1,
+        "also_fund_reference": 0,
+        "rate": 0.0,
+        "lift": 0.0
+      }
+    ]
+  }
+}
