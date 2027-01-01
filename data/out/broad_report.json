@@ -8,7 +8,9 @@
   "rules": {
     "min_funders": 20,
     "min_shared_funders": 3,
-    "smoothing": 20
+    "smoothing": 20,
+    "focused_max_recipients": 50,
+    "major_usd_after_cutoff": 25000
   },
   "time_split": {
     "Friends of the World Food Program Inc (World Food Program USA)": {
@@ -435,6 +437,856 @@
       }
     }
   },
+  "time_split_focused": {
+    "Friends of the World Food Program Inc (World Food Program USA)": {
+      "train_funders": 11,
+      "candidates": 46679,
+      "new_funders_after_cutoff": 10,
+      "expected_random": {
+        "top20": 0.0,
+        "top50": 0.01,
+        "top100": 0.02,
+        "top500": 0.11
+      },
+      "data_peers_20": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 2
+      },
+      "hand_picked_peers": {
+        "top20": 1,
+        "top50": 1,
+        "top100": 2,
+        "top500": 3
+      },
+      "breadth_only": {
+        "top20": 0,
+        "top50": 1,
+        "top100": 1,
+        "top500": 1
+      },
+      "giving_only": {
+        "top20": 1,
+        "top50": 1,
+        "top100": 1,
+        "top500": 2
+      },
+      "data_peers_50": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 2
+      },
+      "data_peers_100": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 2
+      }
+    },
+    "Mary's Meals USA Inc": {
+      "train_funders": 12,
+      "candidates": 46678,
+      "new_funders_after_cutoff": 7,
+      "expected_random": {
+        "top20": 0.0,
+        "top50": 0.01,
+        "top100": 0.01,
+        "top500": 0.07
+      },
+      "data_peers_20": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "hand_picked_peers": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "breadth_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "giving_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "data_peers_50": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "data_peers_100": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      }
+    },
+    "Global Child Nutrition Foundation": {
+      "train_funders": 1,
+      "candidates": 46689,
+      "new_funders_after_cutoff": 0,
+      "expected_random": {
+        "top20": 0.0,
+        "top50": 0.0,
+        "top100": 0.0,
+        "top500": 0.0
+      },
+      "data_peers_20": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "hand_picked_peers": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "breadth_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "giving_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "data_peers_50": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "data_peers_100": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      }
+    },
+    "Share Our Strength": {
+      "train_funders": 123,
+      "candidates": 46567,
+      "new_funders_after_cutoff": 65,
+      "expected_random": {
+        "top20": 0.03,
+        "top50": 0.07,
+        "top100": 0.14,
+        "top500": 0.7
+      },
+      "data_peers_20": {
+        "top20": 1,
+        "top50": 1,
+        "top100": 2,
+        "top500": 9
+      },
+      "hand_picked_peers": {
+        "top20": 1,
+        "top50": 1,
+        "top100": 2,
+        "top500": 2
+      },
+      "breadth_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 6
+      },
+      "giving_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "data_peers_50": {
+        "top20": 1,
+        "top50": 1,
+        "top100": 1,
+        "top500": 7
+      },
+      "data_peers_100": {
+        "top20": 1,
+        "top50": 1,
+        "top100": 2,
+        "top500": 6
+      }
+    },
+    "Save the Children Federation Inc": {
+      "train_funders": 91,
+      "candidates": 46599,
+      "new_funders_after_cutoff": 159,
+      "expected_random": {
+        "top20": 0.07,
+        "top50": 0.17,
+        "top100": 0.34,
+        "top500": 1.71
+      },
+      "data_peers_20": {
+        "top20": 2,
+        "top50": 5,
+        "top100": 8,
+        "top500": 20
+      },
+      "hand_picked_peers": {
+        "top20": 2,
+        "top50": 3,
+        "top100": 4,
+        "top500": 9
+      },
+      "breadth_only": {
+        "top20": 0,
+        "top50": 1,
+        "top100": 3,
+        "top500": 11
+      },
+      "giving_only": {
+        "top20": 3,
+        "top50": 3,
+        "top100": 3,
+        "top500": 7
+      },
+      "data_peers_50": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 2,
+        "top500": 19
+      },
+      "data_peers_100": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 2,
+        "top500": 19
+      }
+    },
+    "Action Against Hunger USA": {
+      "train_funders": 31,
+      "candidates": 46659,
+      "new_funders_after_cutoff": 22,
+      "expected_random": {
+        "top20": 0.01,
+        "top50": 0.02,
+        "top100": 0.05,
+        "top500": 0.24
+      },
+      "data_peers_20": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 4
+      },
+      "hand_picked_peers": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 1
+      },
+      "breadth_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 2
+      },
+      "giving_only": {
+        "top20": 0,
+        "top50": 1,
+        "top100": 1,
+        "top500": 1
+      },
+      "data_peers_50": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 4
+      },
+      "data_peers_100": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 4
+      }
+    },
+    "Rise Against Hunger": {
+      "train_funders": 26,
+      "candidates": 46664,
+      "new_funders_after_cutoff": 26,
+      "expected_random": {
+        "top20": 0.01,
+        "top50": 0.03,
+        "top100": 0.06,
+        "top500": 0.28
+      },
+      "data_peers_20": {
+        "top20": 1,
+        "top50": 1,
+        "top100": 1,
+        "top500": 2
+      },
+      "hand_picked_peers": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "breadth_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 1,
+        "top500": 4
+      },
+      "giving_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 1
+      },
+      "data_peers_50": {
+        "top20": 1,
+        "top50": 1,
+        "top100": 1,
+        "top500": 2
+      },
+      "data_peers_100": {
+        "top20": 1,
+        "top50": 1,
+        "top100": 1,
+        "top500": 2
+      }
+    },
+    "World Central Kitchen Incorporated": {
+      "train_funders": 0,
+      "candidates": 46690,
+      "new_funders_after_cutoff": 60,
+      "expected_random": {
+        "top20": 0.03,
+        "top50": 0.06,
+        "top100": 0.13,
+        "top500": 0.64
+      },
+      "data_peers_20": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "hand_picked_peers": {
+        "top20": 1,
+        "top50": 1,
+        "top100": 2,
+        "top500": 3
+      },
+      "breadth_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 1
+      },
+      "giving_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "data_peers_50": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "data_peers_100": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      }
+    },
+    "Cooperative for Assistance and Relief Everywhere Inc (CARE)": {
+      "train_funders": 12,
+      "candidates": 46678,
+      "new_funders_after_cutoff": 14,
+      "expected_random": {
+        "top20": 0.01,
+        "top50": 0.01,
+        "top100": 0.03,
+        "top500": 0.15
+      },
+      "data_peers_20": {
+        "top20": 0,
+        "top50": 1,
+        "top100": 1,
+        "top500": 1
+      },
+      "hand_picked_peers": {
+        "top20": 1,
+        "top50": 1,
+        "top100": 1,
+        "top500": 2
+      },
+      "breadth_only": {
+        "top20": 0,
+        "top50": 1,
+        "top100": 1,
+        "top500": 2
+      },
+      "giving_only": {
+        "top20": 1,
+        "top50": 1,
+        "top100": 1,
+        "top500": 2
+      },
+      "data_peers_50": {
+        "top20": 0,
+        "top50": 1,
+        "top100": 1,
+        "top500": 1
+      },
+      "data_peers_100": {
+        "top20": 0,
+        "top50": 1,
+        "top100": 1,
+        "top500": 1
+      }
+    }
+  },
+  "time_split_focused_major": {
+    "Friends of the World Food Program Inc (World Food Program USA)": {
+      "train_funders": 11,
+      "candidates": 46679,
+      "new_funders_after_cutoff": 5,
+      "expected_random": {
+        "top20": 0.0,
+        "top50": 0.01,
+        "top100": 0.01,
+        "top500": 0.05
+      },
+      "data_peers_20": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "hand_picked_peers": {
+        "top20": 1,
+        "top50": 1,
+        "top100": 2,
+        "top500": 3
+      },
+      "breadth_only": {
+        "top20": 0,
+        "top50": 1,
+        "top100": 1,
+        "top500": 1
+      },
+      "giving_only": {
+        "top20": 1,
+        "top50": 1,
+        "top100": 1,
+        "top500": 2
+      },
+      "data_peers_50": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "data_peers_100": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      }
+    },
+    "Mary's Meals USA Inc": {
+      "train_funders": 12,
+      "candidates": 46678,
+      "new_funders_after_cutoff": 1,
+      "expected_random": {
+        "top20": 0.0,
+        "top50": 0.0,
+        "top100": 0.0,
+        "top500": 0.01
+      },
+      "data_peers_20": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "hand_picked_peers": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "breadth_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "giving_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "data_peers_50": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "data_peers_100": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      }
+    },
+    "Global Child Nutrition Foundation": {
+      "train_funders": 1,
+      "candidates": 46689,
+      "new_funders_after_cutoff": 0,
+      "expected_random": {
+        "top20": 0.0,
+        "top50": 0.0,
+        "top100": 0.0,
+        "top500": 0.0
+      },
+      "data_peers_20": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "hand_picked_peers": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "breadth_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "giving_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "data_peers_50": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "data_peers_100": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      }
+    },
+    "Share Our Strength": {
+      "train_funders": 123,
+      "candidates": 46567,
+      "new_funders_after_cutoff": 11,
+      "expected_random": {
+        "top20": 0.0,
+        "top50": 0.01,
+        "top100": 0.02,
+        "top500": 0.12
+      },
+      "data_peers_20": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "hand_picked_peers": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "breadth_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 1
+      },
+      "giving_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "data_peers_50": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 1
+      },
+      "data_peers_100": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 1
+      }
+    },
+    "Save the Children Federation Inc": {
+      "train_funders": 91,
+      "candidates": 46599,
+      "new_funders_after_cutoff": 51,
+      "expected_random": {
+        "top20": 0.02,
+        "top50": 0.05,
+        "top100": 0.11,
+        "top500": 0.55
+      },
+      "data_peers_20": {
+        "top20": 2,
+        "top50": 3,
+        "top100": 4,
+        "top500": 10
+      },
+      "hand_picked_peers": {
+        "top20": 2,
+        "top50": 2,
+        "top100": 2,
+        "top500": 5
+      },
+      "breadth_only": {
+        "top20": 0,
+        "top50": 1,
+        "top100": 1,
+        "top500": 3
+      },
+      "giving_only": {
+        "top20": 3,
+        "top50": 3,
+        "top100": 3,
+        "top500": 6
+      },
+      "data_peers_50": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 9
+      },
+      "data_peers_100": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 9
+      }
+    },
+    "Action Against Hunger USA": {
+      "train_funders": 31,
+      "candidates": 46659,
+      "new_funders_after_cutoff": 3,
+      "expected_random": {
+        "top20": 0.0,
+        "top50": 0.0,
+        "top100": 0.01,
+        "top500": 0.03
+      },
+      "data_peers_20": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 1
+      },
+      "hand_picked_peers": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "breadth_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "giving_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "data_peers_50": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 1
+      },
+      "data_peers_100": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 1
+      }
+    },
+    "Rise Against Hunger": {
+      "train_funders": 26,
+      "candidates": 46664,
+      "new_funders_after_cutoff": 4,
+      "expected_random": {
+        "top20": 0.0,
+        "top50": 0.0,
+        "top100": 0.01,
+        "top500": 0.04
+      },
+      "data_peers_20": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "hand_picked_peers": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "breadth_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "giving_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 1
+      },
+      "data_peers_50": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "data_peers_100": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      }
+    },
+    "World Central Kitchen Incorporated": {
+      "train_funders": 0,
+      "candidates": 46690,
+      "new_funders_after_cutoff": 9,
+      "expected_random": {
+        "top20": 0.0,
+        "top50": 0.01,
+        "top100": 0.02,
+        "top500": 0.1
+      },
+      "data_peers_20": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "hand_picked_peers": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "breadth_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "giving_only": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "data_peers_50": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      },
+      "data_peers_100": {
+        "top20": 0,
+        "top50": 0,
+        "top100": 0,
+        "top500": 0
+      }
+    },
+    "Cooperative for Assistance and Relief Everywhere Inc (CARE)": {
+      "train_funders": 12,
+      "candidates": 46678,
+      "new_funders_after_cutoff": 6,
+      "expected_random": {
+        "top20": 0.0,
+        "top50": 0.01,
+        "top100": 0.01,
+        "top500": 0.06
+      },
+      "data_peers_20": {
+        "top20": 0,
+        "top50": 1,
+        "top100": 1,
+        "top500": 1
+      },
+      "hand_picked_peers": {
+        "top20": 1,
+        "top50": 1,
+        "top100": 1,
+        "top500": 2
+      },
+      "breadth_only": {
+        "top20": 0,
+        "top50": 1,
+        "top100": 1,
+        "top500": 2
+      },
+      "giving_only": {
+        "top20": 1,
+        "top50": 1,
+        "top100": 1,
+        "top500": 2
+      },
+      "data_peers_50": {
+        "top20": 0,
+        "top50": 1,
+        "top100": 1,
+        "top500": 1
+      },
+      "data_peers_100": {
+        "top20": 0,
+        "top50": 1,
+        "top100": 1,
+        "top500": 1
+      }
+    }
+  },
   "reference": {
     "name": "Friends of the World Food Program Inc (World Food Program USA)",
     "foundations_funding_it": 81,
@@ -643,6 +1495,8 @@
         "rate": 0.0,
         "lift": 0.0
       }
-    ]
+    ],
+    "focused_foundations": 61053,
+    "focused_foundations_funding_it": 18
   }
 }
