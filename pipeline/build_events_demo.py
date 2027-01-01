@@ -21,7 +21,7 @@ def main() -> None:
         x = extract.run(conn, item["id"], model)
         before = {c["id"] for c in resolve.open_cases(conn)}
         counts = resolve.process(conn, x)
-        extracted[item["id"]] = {"auto": counts["auto"], "cases": [c for c in resolve.open_cases(conn) if c["id"] not in before],
+        extracted[item["id"]] = {"auto": counts["auto"], "programmes": counts["programmes"], "cases": [c for c in resolve.open_cases(conn) if c["id"] not in before],
                                  "dropped": json.loads(conn.execute("SELECT dropped_json FROM extraction WHERE id=?", (x,)).fetchone()[0])}
     if conn.execute("SELECT 1 FROM contact WHERE is_synthetic<>1 UNION SELECT 1 FROM raw_item WHERE is_synthetic<>1").fetchone():
         raise SystemExit("refusing to publish: a record is not synthetic")

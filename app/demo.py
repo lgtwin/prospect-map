@@ -81,7 +81,8 @@ def load_contacts(conn, limit: int | None = None) -> None:
     conn.commit()
 
 
-VERB = {"host": "hosted the event", "sponsor": "sponsored the event", "speaker": "gave a talk",
+VERB = {"host": "hosted the event", "sponsor": "sponsored the event", "donor": "gave to the appeal",
+        "keynote": "gave the keynote address", "speaker": "gave a talk",
         "panelist": "joined the panel", "attendee": "attended"}
 THEMES = [("School Meals Roundtable", "school-meals", "The programme was about school meals in rural districts."),
           ("Forum on Drought and Food", "climate-resilience", "Sessions covered drought and early warning."),
@@ -104,18 +105,37 @@ def past_events(conn) -> None:
         guests = {p["id"]: p for p in rng.sample(keen, 7) + rng.sample(people[len(SPECIAL):], 2)}
         sentences, out = [], []
         for p in guests.values():
-            role = rng.choices(list(VERB), [1, 1, 3, 3, 6])[0]
+            role = rng.choices(list(VERB), [1, 1, 1, 1, 3, 3, 6])[0]
             s = f"{p['full_name']}, {p['public_title']} of {p['org_name']}, {VERB[role]}."
             sentences.append(s)
             out.append({"full_name": p["full_name"], "native_name": None, "org_name": p["org_name"],
                         "public_title": p["public_title"], "role": role, "evidence_quote": s})
         body = f"{name} took place in {city} on {day}. {line}\n" + "\n".join(sentences)
-        answer = {"events": [{"name": name, "event_kind": "forum", "starts_on": str(day), "city": city, "country": country,
+        answer = {"programmes": [], "events": [{"name": name, "event_kind": "forum", "starts_on": str(day), "city": city, "country": country,
                   "host_org": None, "is_political": False,
                   "topics": [{"slug": slug, "evidence_quote": line}] if slug else [], "people": out}]}
         item, _ = ingest.add_item(conn, "text", body, name, publisher="Demo Wire", published_on=str(day), synthetic=1)
         triage.decide(conn, item, "accepted")
         resolve.process(conn, extract.run(conn, item, Scripted({body: answer})))
+
+
+PROGRAMMES = [("maize yields", "Malawi"), ("school feeding", "Nepal"), ("nutrition clinics", "Chad"),
+              ("village libraries", "Peru"), ("drought insurance", "Zambia"), ("cold storage logistics", "Ghana")]
+
+
+def past_programmes(conn) -> None:
+    """Company and foundation programmes reported without naming any person."""
+    rng = random.Random(SEED + 2)
+    orgs = [r[0] for r in conn.execute("SELECT DISTINCT org_name FROM contact WHERE external_id > 'R0011' ORDER BY org_name")]
+    for (what, country), org in zip(PROGRAMMES, rng.sample(orgs, len(PROGRAMMES))):
+        day = str(AS_OF - timedelta(days=rng.randint(40, 700)))
+        quote = f"{org} will fund a programme on {what} in {country}."
+        item, _ = ingest.add_item(conn, "text", quote + " The first phase lasts three years.", f"{org} backs work in {country}",
+                                  publisher="Demo Wire", published_on=day, synthetic=1)
+        triage.decide(conn, item, "accepted")
+        answer = {"events": [], "programmes": [{"org_name": org, "programme": f"Programme on {what}", "support": "funds",
+                                                "country": country, "evidence_quote": quote}]}
+        resolve.process(conn, extract.run(conn, item, Scripted({quote + " The first phase lasts three years.": answer})))
 
 
 def articles() -> list[dict]:
@@ -136,5 +156,5 @@ def build(path: str | Path = ":memory:") -> sqlite3.Connection:
     conn = init_db(path)
     conn.row_factory = sqlite3.Row
     if not conn.execute("SELECT 1 FROM contact LIMIT 1").fetchone():
-        load_contacts(conn); past_events(conn); new_articles(conn)
+        load_contacts(conn); past_events(conn); past_programmes(conn); new_articles(conn)
     return conn

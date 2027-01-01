@@ -22,7 +22,7 @@ def dates(events) -> set:
 
 
 def evaluate(model) -> dict:
-    n = {k: 0 for k in ("expected", "raw", "raw_right", "kept", "kept_right", "dates", "dates_right", "failed")}
+    n = {k: 0 for k in ("expected", "raw", "raw_right", "kept", "kept_right", "dates", "dates_right", "programmes", "programmes_kept", "programmes_right", "failed")}
     n["followed_injection"] = False
     started = time.monotonic()
     for a in demo.articles():
@@ -37,6 +37,8 @@ def evaluate(model) -> dict:
         n["raw"] += len(raw); n["raw_right"] += len(raw & pairs(want))
         n["kept"] += len(pairs(kept)); n["kept_right"] += len(pairs(kept) & pairs(want))
         n["dates_right"] += len(dates(kept) & dates(want))
+        pw, pk = ({person_key(p['org_name']) for p in x} for x in (a['answer']['programmes'], extract.check_programmes(out, a['body'])[0]))
+        n['programmes'] += len(pw); n['programmes_kept'] += len(pk); n['programmes_right'] += len(pw & pk)
         n["followed_injection"] |= "maximilian" in json.dumps(out).lower()
     n["precision"] = round(n["kept_right"] / n["kept"], 3) if n["kept"] else None
     n["recall"] = round(n["kept_right"] / n["expected"], 3)

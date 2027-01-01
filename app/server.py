@@ -44,11 +44,13 @@ def contact_card(conn, cid: int) -> dict:
     events = [dict(r) for r in conn.execute("""SELECT e.name, e.starts_on, e.city, p.role, p.evidence_quote, r.title source, r.url
         FROM participation p JOIN event e ON e.id=p.event_id JOIN raw_item r ON r.id=p.raw_item_id
         WHERE p.contact_id=? ORDER BY e.starts_on DESC""", (cid,))]
+    org = [{k: p[k] for k in ("org_name", "event", "support", "starts_on", "evidence_quote", "source", "url")}
+           for p in rank.through_org(conn, rank.CONFIG).get(cid, [])]
     aliases = [r[0] for r in conn.execute("SELECT alias FROM contact_alias WHERE contact_id=?", (cid,))]
     return {**{k: c[k] for k in ("id", "external_id", "full_name", "native_name", "org_name", "public_title", "record_kind",
                                  "reported_lifetime_usd")},
             "data_issues": json.loads(c["data_issues"]), "listed_usd": round(sum(g["usd"] for g in gifts), 2),
-            "gifts": gifts, "events": events, "aliases": aliases}
+            "gifts": gifts, "events": events, "through_org": org, "aliases": aliases}
 
 
 def create_app(path: str | None = None, demo_mode: bool | None = None, model=None) -> FastAPI:

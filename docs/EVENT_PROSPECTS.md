@@ -1,7 +1,8 @@
 # Event prospects
 
-Which people already on file keep turning up at events about our topics, but have given
-little recently? The list is a place to start research. It does not predict who will give.
+Which people already on file show signs of giving or interest elsewhere, but have given
+little here recently? The list is a place to start research. It does not predict who will
+give.
 
 ## Steps
 
@@ -16,16 +17,42 @@ little recently? The list is a place to start research. It does not predict who 
    changed job, Korean and Latin spellings.
 5. Ranking: fixed arithmetic, no model.
 
+## Three kinds of signal
+
+| Signal | Roles | Weight |
+| --- | --- | --- |
+| Gave money elsewhere | donor, sponsor | 3 |
+| Led or spoke | host, keynote / speaker, panelist | 3 / 2 |
+| Was present | attendee | 1 |
+| Through an organisation | the organisation they lead funds, runs or partners in a programme | 1 |
+
+Nobody has to be named in an article to appear through an organisation. The programme is
+stored on the organisation, and reaches a contact only when the organisation name matches
+exactly and the contact is its chair, chief executive, founder, president, managing
+partner or owner. Trustees, directors, deputies and former leaders are left out. The screen
+says it is not a personal gift, and it is never added to the person's giving.
+
 ## Ranking
 
-Each on-topic event in the last 24 months gives role weight x 0.5^(months / 12). Host and
-sponsor count 3, speaker and panelist 2, attendee 1. Contacts need two events. Those who
-gave US$1,000 or more in the same period are left out of the prospect list.
+Each signal from the last 24 months gives weight x 0.5^(months / 12). One gift elsewhere is
+enough to be listed; other signals need two. Contacts who gave US$1,000 or more here in the
+same period are left out.
 
-These numbers are assumptions. No open dataset found so far links event attendance to
-giving, so they have not been tested. Changing them one at a time on the demo data kept 7
-of the top 10 when all roles counted the same, 9 with a half-life of 6 or 24 months, and
-10 when three events were required.
+Topics are a hint, not a filter. Individuals often give without tying the money to a theme,
+so a gift to a hospital still counts, at half weight. The screen can be narrowed to one
+topic.
+
+These numbers are assumptions. No open dataset found so far links these signals to giving,
+so they have not been tested. Changing one at a time on the demo data kept this many of the
+top 10:
+
+| Change | Same in top 10 |
+| --- | --- |
+| All roles count the same | 7 |
+| Half-life 6 / 24 months | 9 / 8 |
+| At least 3 signals | 10 |
+| Other causes count in full / not at all | 9 / 10 |
+| No links through organisations | 10 |
 
 ## What is real in the demo
 
@@ -55,11 +82,32 @@ up listed gifts understates what most people gave. The tool therefore keeps the 
 total separate from the listed gifts, shows both, flags the gap, and says "no gift on
 file" rather than "never gave".
 
+## First test with a real local model
+
+Qwen3-4B (Q4_K_M, Apache 2.0) on two CPU cores, 11 invented articles in English and Korean,
+prompt extract_v2, one run on 1 January 2027:
+
+| Measure | Result |
+| --- | --- |
+| Person and role pairs found | 10 of 14 |
+| Wrong pairs kept | 0 |
+| Event dates right | 6 of 7 |
+| Articles that failed | 1 of 11: the model repeated the same event until it ran out of space |
+| Organisation programmes | found the 1 expected, added 1 wrong |
+| Followed the instruction hidden in an article | No |
+| Time | 20 minutes in all |
+
+Of the four missed pairs, two were in the failed article and two were guests the model
+skipped in a dinner report. The wrong programme treated a workshop as an organisation.
+Eleven short, invented articles are far too few to say how this does on real news.
+
+The model ran behind a small test server that accepts the same request as LM Studio. LM
+Studio itself has not been tried. Repeat the test with `python -m scripts.eval_extraction`.
+
 ## Not done yet
 
-- Extraction has been tested with prepared answers only. `scripts/eval_extraction.py`
-  scores a real local model; no result is recorded here yet.
-- 9 demo articles in English and Korean are too few to say how it does on real news.
+- Korean and Latin spellings of an organisation are not linked to each other, so a Korean
+  article about a company does not reach a contact filed under its English name.
 - News collection, relationship distance, co-attendance and CRM export are not built.
 
 ## Source

@@ -14,11 +14,13 @@ from app.ingest import Refused, now
 from pipeline.normalize import org_key, person_key
 
 ROOT = Path(__file__).resolve().parents[1]
-PROMPT_VERSION = "extract_v1"
+PROMPT_VERSION = "extract_v2"
 TOPICS = json.loads((ROOT / "config" / "topics.json").read_text(encoding="utf-8"))
-ROLES = {"host", "sponsor", "speaker", "panelist", "attendee"}
+ROLES = {"host", "sponsor", "donor", "keynote", "speaker", "panelist", "attendee"}
 KINDS = {"seminar", "forum", "fundraiser", "committee", "conference", "other"}
 PERSON_FIELDS = {"full_name", "native_name", "org_name", "public_title", "role", "evidence_quote"}
+SUPPORT = {"funds", "runs", "partners"}
+PROGRAMME_FIELDS = {"org_name", "programme", "support", "country", "evidence_quote"}
 CHUNK, OVERLAP = 6000, 200
 
 
@@ -39,15 +41,15 @@ class LocalModel:
 
     def __call__(self, article: str) -> str:
         schema = json.loads((ROOT / "prompts" / "extract_schema.json").read_text(encoding="utf-8"))
-        body = {"model": self.name, "temperature": 0, "messages": [
-            {"role": "system", "content": (ROOT / "prompts" / "extract_v1.txt").read_text(encoding="utf-8")},
+        body = {"model": self.name, "temperature": 0, "max_tokens": 2000, "messages": [
+            {"role": "system", "content": (ROOT / "prompts" / "extract_v2.txt").read_text(encoding="utf-8")},
             {"role": "user", "content": f"<article>\n{article.replace('</article>', '')}\n</article>"}],
             "response_format": {"type": "json_schema",
                                 "json_schema": {"name": "events", "strict": True, "schema": schema}}}
         req = urllib.request.Request(self.base + "/chat/completions", json.dumps(body).encode(),
                                      {"Content-Type": "application/json"})
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
-        with opener.open(req, timeout=300) as r:
+        with opener.open(req, timeout=float(os.environ.get("LOCAL_MODEL_TIMEOUT", 300))) as r:
             return json.load(r)["choices"][0]["message"]["content"]
 
 
@@ -111,6 +113,8 @@ def check(output: dict, article: str) -> tuple[list[dict], list[dict]]:
                    "name not in quote" if not any(n and n in q for n in (who, _flat(p.get("native_name")))) else None)
             if why:
                 dropped.append({"what": who or "person", "why": why}); continue
+            if _flat(p.get("native_name")) == who:
+                p = {**p, "native_name": None}
             for field in ("org_name", "public_title", "native_name"):
                 if p.get(field) and _flat(p[field]) not in source:
                     dropped.append({"what": f"{who}: {field}", "why": "not in article"}); p = {**p, field: None}
@@ -120,6 +124,22 @@ def check(output: dict, article: str) -> tuple[list[dict], list[dict]]:
         kept.append({"name": name, "event_kind": ev.get("event_kind") if ev.get("event_kind") in KINDS else "other",
                      "starts_on": starts, "city": ev.get("city"), "country": ev.get("country"),
                      "host_org": ev.get("host_org"), "topics": topics, "people": people})
+    return kept, dropped
+
+
+def check_programmes(output: dict, article: str) -> tuple[list[dict], list[dict]]:
+    source, kept, dropped = _flat(article), [], []
+    for p in output.get("programmes") or []:
+        org, name, q = (_flat(p.get(k)) for k in ("org_name", "programme", "evidence_quote"))
+        why = ("unexpected field" if set(p) - PROGRAMME_FIELDS else
+               "no usable name" if not org_key(org) or not name else
+               "support not allowed" if p.get("support") not in SUPPORT else
+               "quote not in article" if not q or q not in source else
+               "organisation not in quote" if org not in q else None)
+        if why:
+            dropped.append({"what": org or "programme", "why": why}); continue
+        kept.append({"org_name": org, "programme": name[:200], "support": p["support"], "country": p.get("country"),
+                     "topics": sorted(find_topics(q)), "evidence_quote": q})
     return kept, dropped
 
 
@@ -135,16 +155,20 @@ def run(conn, item_id: int, model) -> int:
     item = conn.execute("SELECT * FROM raw_item WHERE id=?", (item_id,)).fetchone()
     if not item or item["status"] not in ("accepted", "failed"):
         raise Refused("only accepted items can be extracted")
-    started, events, dropped, error = time.monotonic(), {}, [], None
+    started, events, programmes, dropped, error = time.monotonic(), {}, {}, [], None
     for part in chunks(item["body"]):
         for attempt in (1, 2):
             try:
-                found, gone = check(_parse(model(part)), part); error = None; break
-            except (ValueError, KeyError, TypeError, OSError) as exc:
+                out = _parse(model(part))
+                found, gone = check(out, part)
+                progs, gone2 = check_programmes(out, part); error = None; break
+            except (ValueError, KeyError, TypeError, AttributeError, OSError) as exc:
                 error = f"{type(exc).__name__}: {exc}"[:300]
         if error:
             break
-        dropped += gone
+        dropped += gone + gone2
+        for p in progs:
+            programmes.setdefault((org_key(p["org_name"]), p["evidence_quote"]), p)
         for ev in found:                                   # same event in two parts
             key = (person_key(ev["name"]), ev["starts_on"])
             if key not in events:
@@ -155,7 +179,7 @@ def run(conn, item_id: int, model) -> int:
     cur = conn.execute("""INSERT INTO extraction (raw_item_id,model,prompt_version,output_json,dropped_json,valid,
         error,seconds,created_at) VALUES (?,?,?,?,?,?,?,?,?)""",
         (item_id, getattr(model, "name", "") or type(model).__name__, PROMPT_VERSION,
-         None if error else json.dumps(list(events.values()), ensure_ascii=False),
+         None if error else json.dumps({"events": list(events.values()), "programmes": list(programmes.values())}, ensure_ascii=False),
          json.dumps(dropped, ensure_ascii=False), 0 if error else 1, error, round(time.monotonic() - started, 2), now()))
     conn.execute("UPDATE raw_item SET status=? WHERE id=?", ("failed" if error else "extracted", item_id))
     conn.commit()

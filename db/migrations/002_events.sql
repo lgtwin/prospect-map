@@ -45,10 +45,19 @@ CREATE TABLE IF NOT EXISTS event_topic (
 CREATE TABLE IF NOT EXISTS participation (
     id INTEGER PRIMARY KEY, contact_id INTEGER NOT NULL REFERENCES contact(id) ON DELETE CASCADE,
     event_id INTEGER NOT NULL REFERENCES event(id) ON DELETE CASCADE,
-    role TEXT NOT NULL CHECK (role IN ('host','sponsor','speaker','panelist','attendee')),
+    role TEXT NOT NULL CHECK (role IN ('host','sponsor','donor','keynote','speaker','panelist','attendee')),
     evidence_quote TEXT NOT NULL, raw_item_id INTEGER NOT NULL REFERENCES raw_item(id),
     match_id INTEGER, UNIQUE (contact_id, event_id, role)
 );
+-- What an organisation funds or runs. Kept on the organisation: it is not a
+-- person's gift. People are connected at ranking time through the post they hold.
+CREATE TABLE IF NOT EXISTS org_programme (
+    id INTEGER PRIMARY KEY, org_name TEXT NOT NULL, org_key TEXT NOT NULL CHECK (org_key <> ''),
+    programme TEXT NOT NULL, support TEXT NOT NULL CHECK (support IN ('funds','runs','partners')),
+    country TEXT, reported_on TEXT, topics TEXT NOT NULL DEFAULT '[]', evidence_quote TEXT NOT NULL,
+    raw_item_id INTEGER NOT NULL REFERENCES raw_item(id), UNIQUE (org_key, programme, raw_item_id)
+);
+CREATE INDEX IF NOT EXISTS idx_org_programme ON org_programme(org_key);
 CREATE TABLE IF NOT EXISTS extraction (
     id INTEGER PRIMARY KEY, raw_item_id INTEGER NOT NULL REFERENCES raw_item(id),
     model TEXT NOT NULL, prompt_version TEXT NOT NULL, output_json TEXT, dropped_json TEXT,

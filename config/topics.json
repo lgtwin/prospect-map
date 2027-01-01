@@ -3,6 +3,6 @@
   "emergency-food": ["food assistance", "emergency food", "food aid", "famine", "식량 지원", "긴급 식량", "기근"],
   "nutrition": ["nutrition", "malnutrition", "stunting", "영양"],
   "climate-resilience": ["climate resilience", "drought", "climate adaptation", "기후 적응", "기후 회복력", "가뭄"],
-  "smallholder-farmers": ["smallholder", "small-scale farmer", "소농"],
+  "smallholder-farmers": ["smallholder", "small-scale farmer", "crop yield", "maize yield", "farm productivity", "소농", "농업 생산"],
   "supply-chain": ["supply chain", "logistics", "공급망", "물류"]
 }

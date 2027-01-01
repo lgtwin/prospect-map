@@ -125,7 +125,7 @@ def test_unsupported_claims_are_dropped():
 
 def test_political_event_is_dropped(conn):
     _, r = take(conn, "Party rally turns to food prices")
-    assert r == {"auto": 0, "pending": 0}
+    assert r == {"auto": 0, "pending": 0, "programmes": 0}
 
 
 def test_broken_output_fails_after_one_retry(conn):
@@ -147,7 +147,7 @@ def test_long_text_is_split_with_overlap():
 # --- matching -------------------------------------------------------------
 def test_namesakes_link_only_with_organisation(conn):
     _, r = take(conn, "Lenders and farmers meet in Nairobi")
-    assert r == {"auto": 1, "pending": 2}                       # José links, spelling variant and bare name wait
+    assert r == {"auto": 1, "pending": 2, "programmes": 0}                       # José links, spelling variant and bare name wait
     bare = next(c for c in resolve.open_cases(conn) if c["person"]["full_name"] == "Samir Haddad")
     assert len(bare["candidates"]) == 2
 
@@ -189,12 +189,12 @@ def test_a_rejected_pair_is_not_offered_again(conn):
 
 
 # --- ranking --------------------------------------------------------------
-CFG = {"window_months": 24, "min_events": 2, "half_life_months": 12, "active_min_usd": 1000,
+CFG = {"window_months": 24, "min_signals": 2, "off_topic_factor": 0.5, "half_life_months": 12, "active_min_usd": 1000,
        "role_weight": {"host": 3, "sponsor": 3, "speaker": 2, "panelist": 2, "attendee": 1}}
 
 
 def part(event, day, role, on_topic=1):
-    return {"event_id": event, "starts_on": day, "role": role, "on_topic": on_topic}
+    return {"key": event, "starts_on": day, "role": role, "topics": ["nutrition"] if on_topic else []}
 
 
 @pytest.mark.parametrize("rows, points, events", [
@@ -202,18 +202,55 @@ def part(event, day, role, on_topic=1):
     ([part(1, "2026-01-01", "speaker"), part(2, "2025-01-01", "attendee")], 1.25, 2),
     ([part(1, "2027-01-01", "attendee"), part(1, "2027-01-01", "sponsor")], 3, 1),
     ([part(1, "2024-12-01", "host"), part(2, "2027-01-02", "host")], 0, 0),
-    ([part(1, "2027-01-01", "host", 0), part(2, None, "host")], 0, 0)])
+    ([part(1, "2027-01-01", "host", 0), part(2, None, "host")], 1.5, 1)])
 def test_score_by_hand(rows, points, events):
     total, used = rank.score(rows, date(2027, 1, 1), CFG)
     assert total == pytest.approx(points) and len(used) == events
 
 
-def test_active_givers_leave_the_list_and_off_topic_events_do_not_count(conn):
+def test_active_givers_leave_the_list(conn):
     first = rank.prospects(conn, demo.AS_OF)[0]
-    assert not any("Chamber Music" in e["event"] for e in first["events"])
     conn.execute("INSERT INTO contact_gift (contact_id,received_on,amount_usd,source_note) VALUES (?,?,?,?)",
                  (first["contact_id"], "2026-12-01", 1000, "test"))
     assert first["contact_id"] not in {p["contact_id"] for p in rank.prospects(conn, demo.AS_OF)}
+
+
+def find(conn, name):
+    return next((p for p in rank.prospects(conn, demo.AS_OF) if p["full_name"] == name), None)
+
+
+def test_company_programme_reaches_its_leader_without_a_name_in_the_article(conn):
+    i = item(conn, "Shipping firm backs maize programme in Malawi")
+    assert "Moreau" not in conn.execute("SELECT body FROM raw_item WHERE id=?", (i,)).fetchone()[0]
+    take(conn, "Shipping firm backs maize programme in Malawi")
+    take(conn, "Forum looks at school meals under price pressure")
+    linked = {conn.execute("SELECT full_name, org_name FROM contact WHERE id=?", (c,)).fetchone()[:] for c, rows in
+              rank.through_org(conn, rank.CONFIG).items() if any("Halden" in r["org_name"] for r in rows)}
+    assert ("Daniel Moreau", "Halden Shipping") in linked and ("Daniel Moreau", "Ravensmoor Institute") not in linked
+    p = find(conn, "Daniel Moreau")
+    assert p["through_org"] == 1 and p["gave_elsewhere"] == 0
+    assert conn.execute("SELECT count(*) FROM contact_gift WHERE source_note NOT LIKE 'KDD%'").fetchone()[0] == 0
+
+
+@pytest.mark.parametrize("title, yes", [("Chief Executive", 1), ("Founder and Chair", 1), ("이사장", 1), ("Vice President", 0),
+                                        ("Former Chair", 0), ("부회장", 0), ("Trustee", 0), (None, 0)])
+def test_only_leaders_are_linked_through_an_organisation(title, yes):
+    assert rank.is_leader(title, rank.CONFIG) == bool(yes)
+
+
+def test_one_gift_to_another_cause_is_enough_to_be_listed(conn):
+    assert find(conn, "Anneliese Brandt") is None
+    take(conn, "Hospital gala raises money for children's ward")
+    p = find(conn, "Anneliese Brandt")
+    assert p["gave_elsewhere"] == 1 and p["signals"][0]["topics"] == []
+
+
+def test_programme_needs_its_organisation_in_the_sentence():
+    a = demo.articles()[7]
+    good = a["answer"]["programmes"][0]
+    bad = [{**good, "org_name": "Other Ltd"}, {**good, "evidence_quote": "Made up."}, {**good, "support": "likes"}]
+    kept, dropped = extract.check_programmes({"programmes": [good] + bad}, a["body"])
+    assert len(kept) == 1 and len(dropped) == 3
 
 
 # --- whole flow over HTTP -------------------------------------------------

@@ -9,14 +9,14 @@ funders, and shows the overlaps as a network map. Every figure links back to its
 
 It also has a second, local tool for individuals: articles about events go in, a person
 picks the relevant ones, a model on the same machine extracts who took part, and the
-names are matched to contacts already on file. Contacts who keep appearing at relevant
-events but have little recent giving on file come out on top.
+names are matched to contacts already on file. Contacts who give, speak or appear elsewhere,
+or whose organisation funds related work, but have little recent giving on file come out on top.
 
 | Part | State |
 | --- | --- |
 | Foundation funders: collection, ranking, backtest, web page | Works on public filings |
 | Event prospects: intake, review, matching, ranking, local web app | Works on demo data |
-| Extraction with a real local model | Code written, not yet measured |
+| Extraction with a real local model | First small test done: 10 of 14 people found, none wrong |
 | Automatic news collection, relationship distance, co-attendance, CRM export | Not built |
 
 This is an independent personal project. It is not affiliated with or endorsed by the

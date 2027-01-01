@@ -61,8 +61,13 @@ def process(conn, extraction_id: int) -> dict:
         raise Refused("this extraction failed")
     if conn.execute("SELECT 1 FROM match_case WHERE extraction_id=?", (extraction_id,)).fetchone():
         raise Refused("already processed")
-    result = {"auto": 0, "pending": 0}
-    for ev in json.loads(x["output_json"]):
+    result, output = {"auto": 0, "pending": 0, "programmes": 0}, json.loads(x["output_json"])
+    reported = conn.execute("SELECT coalesce(published_on, substr(created_at,1,10)) FROM raw_item WHERE id=?", (x["raw_item_id"],)).fetchone()[0]
+    for p in output["programmes"]:
+        result["programmes"] += conn.execute("""INSERT OR IGNORE INTO org_programme (org_name,org_key,programme,support,country,
+            reported_on,topics,evidence_quote,raw_item_id) VALUES (?,?,?,?,?,?,?,?,?)""", (p["org_name"], org_key(p["org_name"]),
+            p["programme"], p["support"], p["country"], reported, json.dumps(p["topics"]), p["evidence_quote"], x["raw_item_id"])).rowcount
+    for ev in output["events"]:
         eid = _event(conn, ev, x["raw_item_id"])
         for p in ev["people"]:
             found = candidates(conn, p)
