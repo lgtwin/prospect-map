@@ -1,6 +1,7 @@
 """Human triage. Nothing reaches extraction without an explicit accept."""
 from __future__ import annotations
 
+from app.collect import relevance
 from app.extract import find_topics
 from app.ingest import Refused, now
 
@@ -12,11 +13,14 @@ def queue(conn, statuses=("new", "later")) -> list[dict]:
     marks = ",".join("?" * len(statuses))
     rows = conn.execute(f"""SELECT id,title,publisher,published_on,language,body,status,is_synthetic FROM raw_item
         WHERE status IN ({marks}) ORDER BY status, published_on DESC, id""", statuses).fetchall()
+    taken = {r["publisher"]: (r["yes"], r["n"]) for r in conn.execute("""SELECT publisher, sum(status<>'rejected') yes, count(*) n
+        FROM raw_item WHERE publisher IS NOT NULL AND status IN ('accepted','rejected','extracted','failed') GROUP BY 1""")}
     out = []
     for r in rows:
         text = (r["title"] + "\n" + r["body"]).lower()
-        out.append({**dict(r), "topics": find_topics(text), "political_hint": any(w in text for w in POLITICAL)})
-    return out
+        out.append({**dict(r), "topics": find_topics(text), "fit": relevance(r["title"], r["body"])["score"],
+                    "source_record": taken.get(r["publisher"]), "political_hint": any(w in text for w in POLITICAL)})
+    return sorted(out, key=lambda x: (x["status"] == "later", -x["fit"]))
 
 
 def decide(conn, item_id: int, status: str, reason: str | None = None) -> None:

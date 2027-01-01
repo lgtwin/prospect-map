@@ -17,7 +17,9 @@ or whose organisation funds related work, but have little recent giving on file 
 | Foundation funders: collection, ranking, backtest, web page | Works on public filings |
 | Event prospects: intake, review, matching, ranking, local web app | Works on demo data |
 | Extraction with a real local model | First small test done: 10 of 14 people found, none wrong |
-| Automatic news collection, relationship distance, co-attendance, CRM export | Not built |
+| News collection from feeds | Works; tried on 30 real articles. GDELT search is written but has not returned results yet |
+| Recorded links to a watch list, shared events with key donors | Works on demo data |
+| CRM export | Not built |
 
 This is an independent personal project. It is not affiliated with or endorsed by the
 World Food Programme or any organisation named in the data.
@@ -62,6 +64,8 @@ python db/init_db.py
 python -m pytest -q
 DEMO=1 python -m app.server          # event prospects demo, http://127.0.0.1:8000
 python -m app.server                 # empty database, local model at 127.0.0.1:1234
+python -m app.collect                # fetch news into Review
+python -m app.flags links.csv        # load recorded links or a watch list
 python -m scripts.eval_extraction    # score the local model on the demo articles
 ```
 

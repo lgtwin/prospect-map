@@ -138,6 +138,27 @@ def past_programmes(conn) -> None:
         resolve.process(conn, extract.run(conn, item, Scripted({quote + " The first phase lasts three years.": answer})))
 
 
+LISTED = [("Greyfell Holdings", "labour"), ("Tarrowmere Trading", "sanctions")]
+
+
+def links(conn) -> None:
+    """Invented links and an invented watch list, placed on a few listed prospects."""
+    from app import rank
+    for name, reason in LISTED:
+        conn.execute("INSERT INTO watch_entity (name,name_key,reason,source_url,is_synthetic) VALUES (?,?,?,?,1)",
+                     (name, org_key(name), reason, "https://example.org/invented-list"))
+    top = rank.prospects(conn, AS_OF)
+    orgs = [top[i]["org_name"] for i in (1, 4, 6, 8)]
+    add = [(orgs[0], "Greyfell Holdings", "owner", None), (orgs[1], "Corrisande Partners", "partner", None),
+           ("Corrisande Partners", "Tarrowmere Trading", "board", None), (orgs[2], "Greyfell Holdings", "shareholder", "2024-06-30"),
+           (orgs[3], "Larkspur Cooperative", "partner", None)]
+    conn.executemany("""INSERT INTO org_link (from_org,from_key,to_org,to_key,kind,ended_on,source_url,is_synthetic) VALUES (?,?,?,?,?,?,?,1)""",
+                     [(a, org_key(a), b, org_key(b), k, end, "https://example.org/invented-filing") for a, b, k, end in add])
+    conn.execute("INSERT INTO person_link (contact_id,org_name,org_key,kind,ended_on,source_url,is_synthetic) VALUES (?,?,?,?,?,?,1)",
+                 (top[10]["contact_id"], "Tarrowmere Trading", org_key("Tarrowmere Trading"), "board", "2023-12-31", "https://example.org/invented-filing"))
+    conn.commit()
+
+
 def articles() -> list[dict]:
     return json.loads((ROOT / "data" / "demo" / "articles.json").read_text(encoding="utf-8"))
 
@@ -156,5 +177,5 @@ def build(path: str | Path = ":memory:") -> sqlite3.Connection:
     conn = init_db(path)
     conn.row_factory = sqlite3.Row
     if not conn.execute("SELECT 1 FROM contact LIMIT 1").fetchone():
-        load_contacts(conn); past_events(conn); past_programmes(conn); new_articles(conn)
+        load_contacts(conn); past_events(conn); past_programmes(conn); links(conn); new_articles(conn)
     return conn

@@ -7,9 +7,10 @@ from datetime import date
 import pytest
 from fastapi.testclient import TestClient
 
-from app import demo, extract, ingest, rank, resolve, triage
+from app import coattend, collect, demo, extract, flags, ingest, rank, resolve, triage
 from app.server import create_app
-from pipeline.normalize import person_key
+from db.init_db import init_db
+from pipeline.normalize import org_key, person_key
 
 
 @pytest.fixture()
@@ -284,3 +285,123 @@ def test_published_demo_is_current():
     site = demo.ROOT / "site"
     assert (site / "events.html").read_text() == (demo.ROOT / "app/static/index.html").read_text()
     assert json.loads((site / "events.json").read_text())["state"]["demo"] is True
+
+
+# --- recorded links -------------------------------------------------------
+def graph_of(conn, *links, watch="Listed Ltd"):
+    conn.execute("DELETE FROM org_link"); conn.execute("DELETE FROM person_link"); conn.execute("DELETE FROM watch_entity")
+    conn.execute("INSERT INTO watch_entity (name,name_key,reason,source_url) VALUES (?,?,'labour','https://example.org/l')", (watch, org_key(watch)))
+    for a, b, kind, ended in links:
+        conn.execute("INSERT INTO org_link (from_org,from_key,to_org,to_key,kind,ended_on,source_url) VALUES (?,?,?,?,?,?,'https://example.org/f')",
+                     (a, org_key(a), b, org_key(b), kind, ended))
+    return flags.load_graph(conn)
+
+
+WHO = {"id": -1, "org_key": org_key("Alpha"), "org_name": "Alpha", "full_name": "A", "public_title": None}
+
+
+@pytest.mark.parametrize("links, steps, closeness", [
+    ([("Alpha", "Listed Ltd", "owner", None)], 2, 1.0),
+    ([("Listed Ltd", "Alpha", "shareholder", "2024-01-01")], 2, 0.3),                                   # ended, other direction
+    ([("Alpha", "Beta", "partner", None), ("Beta", "Listed Ltd", "board", None)], 3, 0.32),
+    ([("Alpha", "Beta", "owner", None), ("Beta", "Listed Ltd", "owner", None), ("Alpha", "Listed Ltd", "partner", None)], 3, 1.0),  # closest wins
+])
+def test_closeness_by_hand(conn, links, steps, closeness):
+    f = flags.check(WHO, graph_of(conn, *links))["flags"]
+    assert [(x["steps"], x["closeness"]) for x in f] == [(steps, closeness)]
+
+
+def test_far_or_weak_links_are_not_flagged_and_unknown_is_not_called_clear(conn):
+    chain = [("Alpha", "B", "owner", None), ("B", "C", "owner", None), ("C", "Listed Ltd", "owner", None)]
+    assert flags.check(WHO, graph_of(conn, *chain))["state"] == "not_found"
+    weak = [("Alpha", "B", "partner", None), ("B", "Listed Ltd", "partner", None)]
+    assert flags.check(WHO, graph_of(conn, *weak))["state"] == "not_found"
+    empty = flags.check(WHO, graph_of(conn))
+    assert empty["state"] == "not_checked" and "not checked" in flags.request_text(WHO, empty)
+
+
+def test_flags_never_change_the_order_and_sharing_an_event_is_not_a_link(conn):
+    before = [p["contact_id"] for p in rank.prospects(conn, demo.AS_OF)]
+    graph_of(conn)
+    assert [p["contact_id"] for p in rank.prospects(conn, demo.AS_OF)] == before
+    assert not any(flags.check(c, flags.load_graph(conn))["flags"] for c in conn.execute("SELECT * FROM contact"))
+
+
+def test_request_names_every_source_and_gives_no_verdict(conn):
+    text = flags.request_text(WHO, flags.check(WHO, graph_of(conn, ("Alpha", "Listed Ltd", "owner", None))))
+    assert "https://example.org/l" in text and "https://example.org/f" in text and "not an assessment" in text
+    assert not any(w in text.lower() for w in ("safe", "high risk", "low risk", "clear"))
+
+
+def test_links_and_list_load_from_csv(conn, tmp_path):
+    a, b = tmp_path / "links.csv", tmp_path / "watch.csv"
+    a.write_text("from_org,to_org,kind,ended_on,source_url\nAlpha,Listed Ltd,owner,,https://example.org/f\n")
+    b.write_text("name,reason,source_url\nListed Ltd,sanctions,https://example.org/l\n")
+    assert flags.load_csv(conn, a) == flags.load_csv(conn, b) == 1
+    assert flags.check(WHO, flags.load_graph(conn))["flags"][0]["reason"] == "sanctions"
+    a.write_text("from_org,to_org,kind,ended_on,source_url\nAlpha,Beta,owner,,\n")
+    with pytest.raises(sqlite3.IntegrityError):
+        flags.load_csv(conn, a)
+
+
+# --- same events ----------------------------------------------------------
+def test_shared_events_by_hand():
+    c = init_db(":memory:"); c.row_factory = sqlite3.Row
+    c.execute("INSERT INTO raw_item (id,input_kind,title,body,body_sha256,created_at) VALUES (1,'text','t','b','x','2026')")
+    for i, usd in ((1, 5000), (2, 0), (3, 0), (4, 0)):
+        c.execute("INSERT INTO contact (id,full_name,name_key,record_kind,reported_lifetime_usd) VALUES (?,?,?,'existing',?)", (i, f"P{i}", f"P{i}", usd))
+    for e, day, guests in ((1, "2026-10-01", (1, 2, 3)), (2, "2026-11-01", (1, 2)), (3, "2026-12-01", (3, 4)), (4, "2020-01-01", (1, 4))):
+        c.execute("INSERT INTO event (id,name,name_key,starts_on,event_kind,raw_item_id) VALUES (?,?,?,?,'forum',1)", (e, f"E{e}", f"E{e}", day))
+        c.executemany("INSERT INTO participation (contact_id,event_id,role,evidence_quote,raw_item_id) VALUES (?,?,'attendee','q',1)", [(g, e) for g in guests])
+    got = coattend.shared(c, date(2027, 1, 1))
+    assert set(got) == {2, 3}                                            # the donor is left out; 4 met the donor only in 2020
+    assert (got[2]["shared_events"], got[2]["meetings"], [r["contact_id"] for r in got[2]["repeat"]]) == (2, 2, [1])
+    assert got[2]["expected"] == 1.4 and got[2]["share"] == 0.75         # 2 x (3+2)/7; (1/2 + 1/1) / 2 events
+    assert got[3]["repeat"] == []
+
+
+# --- collection -----------------------------------------------------------
+RSS = b"<rss><channel><item><title>%s</title><link>https://n.example/%d</link><pubDate>Fri, 01 Jan 2027 08:00:00 GMT</pubDate></item></channel></rss>"
+NEWS = {**collect.CONFIG, "feeds": [{"name": "N", "url": "https://n.example/rss"}], "gdelt": {**collect.CONFIG["gdelt"], "queries": []}}
+
+
+def site(robots=b"", page=b"", feed=RSS % (b"Founder donated $2 million for school meals", 1)):
+    calls = []
+
+    def get(url):
+        calls.append(url)
+        data = robots if url.endswith("robots.txt") else feed if url.endswith("rss") else page
+        if data is None:
+            raise ingest.Refused("the site answered 403")
+        return data, "text/html", "utf-8"
+    return get, calls
+
+
+def test_collected_items_wait_for_a_person_and_are_fetched_once():
+    c = init_db(":memory:"); c.row_factory = sqlite3.Row
+    get, calls = site(page=b"<p>" + b"The founder donated $2 million for school meals. " * 3 + b"</p>")
+    assert collect.collect(c, get, NEWS, sleep=lambda s: None)["review"] == 1
+    assert triage.queue(c)[0]["status"] == "new" and triage.queue(c)[0]["fit"] >= collect.CONFIG["threshold"]
+    assert collect.collect(c, get, NEWS, sleep=lambda s: None)["known"] == 1
+    assert calls.count("https://n.example/1") == 1
+
+
+@pytest.mark.parametrize("robots", [b"User-agent: *\nDisallow: /1", None])
+def test_robots_rules_are_followed_and_unreadable_rules_mean_no(robots):
+    c = init_db(":memory:"); c.row_factory = sqlite3.Row
+    get, calls = site(robots=robots, page=b"x")
+    collect.collect(c, get, NEWS, sleep=lambda s: None)
+    assert "https://n.example/1" not in calls and triage.queue(c) == []
+
+
+def test_feed_with_entities_is_refused_and_gdelt_errors_are_reported():
+    with pytest.raises(ingest.Refused):
+        collect.read_feed(b'<!DOCTYPE x [<!ENTITY a "b">]><rss/>')
+    with pytest.raises(ingest.Refused, match="Please limit"):
+        collect.read_gdelt(b"Please limit requests to one every 5 seconds")
+
+
+def test_fit_counts_different_words_in_the_opening_only():
+    once = collect.relevance("T", "He donated $5 million.")["score"]
+    assert once == collect.relevance("T", "He donated $5 million. " + "donated " * 50)["score"] == 40
+    assert collect.relevance("T", "x" * 5000 + " donated $5 million")["score"] == 0

@@ -96,8 +96,8 @@ def file_to_text(name: str, data: bytes) -> dict:
     raise Refused("use a PDF, TXT or HTML file")
 
 
-def fetch_url(url: str) -> dict:
-    """Fetch one page. Every redirect target is checked before it is followed,
+def fetch_raw(url: str) -> tuple[bytes, str, str]:
+    """Fetch one address: (data, content type, charset). Every redirect target is checked before it is followed,
     and the connection goes to the address that was checked."""
     import http.client
     import ssl
@@ -122,13 +122,15 @@ def fetch_url(url: str) -> dict:
             if len(data) > MAX_BYTES:
                 raise Refused("page is larger than 5 MB")
             kind = r.getheader("Content-Type") or ""
-            if "pdf" in kind:
-                return file_to_text("page.pdf", data)
-            charset = r.headers.get_content_charset() or "utf-8"
-            return html_to_text(data.decode(charset, "replace"))
+            return data, kind, r.headers.get_content_charset() or "utf-8"
         finally:
             conn.close()
     raise Refused("too many redirects")
+
+
+def fetch_url(url: str) -> dict:
+    data, kind, charset = fetch_raw(url)
+    return file_to_text("page.pdf", data) if "pdf" in kind else html_to_text(data.decode(charset, "replace"))
 
 
 def add_item(conn: sqlite3.Connection, kind: str, body: str, title: str = "", url: str | None = None,

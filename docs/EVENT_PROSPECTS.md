@@ -54,13 +54,82 @@ top 10:
 | Other causes count in full / not at all | 9 / 10 |
 | No links through organisations | 10 |
 
+## Recorded links: a flag, not a decision
+
+A fundraising team does not decide who is acceptable. WFP's Legal Office carries out due
+diligence ([2019 process overview](https://executiveboard.wfp.org/document_download/WFP-0000104342),
+[2025 audit](https://docs.wfp.org/api/documents/WFP-0000167962/download)), and the internship notice asks the team to compile and submit the requests. So
+the tool shows what is on file and drafts that request.
+
+Closeness multiplies one number per link, starting from the contact:
+
+| Link | Weight |
+| --- | --- |
+| Employment, ownership | 1 |
+| Founder | 0.9 |
+| Board, trustee | 0.8 |
+| Shareholder | 0.6 |
+| Partner | 0.4 |
+| Link that has ended | half of the above |
+
+A flag appears within 3 steps when closeness is 0.25 or more. Example: employer (1) that
+partners (0.4) with a company sharing a board member (0.8) gives 0.32 in 3 steps. Each step
+shows its source. Being at the same event is never a link. Flags do not change the order
+of the list. With no links on file the screen says "not checked"; with links and no match
+it says "no link found in recorded data". It never says that someone is safe.
+
+The weights are assumptions set by hand.
+
+## Same events as key donors
+
+Key donors have US$1,000 or more on file in total (a setting; a high-value team would use
+10,000). For everyone else the tool counts, over 24 months:
+
+- shared events: events where at least one key donor was present
+- key donors present: added up over those events
+- expected by chance: the same sum if each donor's seats were spread over events by guest
+  list size
+- donors met again: the same key donor at two or more events
+
+Attending the same event does not show that two people know each other. In the demo,
+attendance was drawn at random, and the sum comes to 0.97 times what chance gives, as they
+should. The list can be ordered by donors met again; the main order does not use it.
+
+## News collection
+
+Feeds and GDELT supply addresses. Each page is fetched once, two seconds apart per site,
+only where robots.txt can be read and allows it. Fit (0-100) counts different words in the
+headline and the first 1,200 characters:
+
+| Group | Each | At most |
+| --- | --- | --- |
+| Giving (donated, pledged, commits) | 20 | 40 |
+| An amount of money | 20 | 20 |
+| Topic | 10 | 20 |
+| Event | 10 | 10 |
+| Leader title | 10 | 10 |
+
+Items at 20 or more wait in Review, best fit first. Nothing is accepted automatically.
+Review also shows how many items from that source were accepted before.
+
+First try on 30 real articles from three philanthropy publications, 2 January 2027:
+
+| Version | Result |
+| --- | --- |
+| Words counted over the whole page | Essays about philanthropy came out above real gifts. One five-year commitment scored 25 and was dropped. |
+| Headline and opening only | 13 of 30 kept, including all 4 that announce a commitment or coalition. |
+
+The second version was adjusted on the same 30 articles, so this is not an independent
+test. Several publishers refused to show robots.txt to the tool and were skipped. GDELT
+answered one test call and then limited or refused the rest, so that route is unproven.
+
 ## What is real in the demo
 
 | Part | Source |
 | --- | --- |
 | Gift months and amounts, appeals received, lifetime totals | Real. 400 records from KDD Cup 1998, a US veterans organisation's mailing file. Names were never in it. |
 | Dates | Moved 29 years later so that the time window works |
-| Names, organisations, titles, events, articles | Invented |
+| Names, organisations, titles, events, articles, links, watch list | Invented |
 
 Age, income, postcode, neighbourhood and religion-related fields in the source were not
 read. Attendance was drawn without looking at giving, so the demo cannot show that the two
@@ -108,7 +177,9 @@ Studio itself has not been tried. Repeat the test with `python -m scripts.eval_e
 
 - Korean and Latin spellings of an organisation are not linked to each other, so a Korean
   article about a company does not reach a contact filed under its English name.
-- News collection, relationship distance, co-attendance and CRM export are not built.
+- CRM export is not built.
+- Links and the watch list are loaded by hand from CSV files. No real list is included, and
+  people on a list are not matched, because a name alone is not proof.
 
 ## Source
 

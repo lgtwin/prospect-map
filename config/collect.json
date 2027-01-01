@@ -1,0 +1,122 @@
+{
+ "threshold": 20,
+ "max_pages": 25,
+ "host_delay": 2,
+ "points": {
+  "gift": [
+   20,
+   40
+  ],
+  "amount": [
+   20,
+   20
+  ],
+  "topic": [
+   10,
+   20
+  ],
+  "event": [
+   10,
+   10
+  ],
+  "leader": [
+   10,
+   10
+  ]
+ },
+ "words": {
+  "gift": [
+   "donated",
+   "donates",
+   "donate ",
+   "pledged",
+   "pledges",
+   "commits",
+   "committed",
+   "awarded",
+   "grant to",
+   "gave to",
+   "sponsored by",
+   "will fund",
+   "fundraiser",
+   "raises funds",
+   "raised funds",
+   "raises money",
+   "raised money",
+   "기탁",
+   "기부했",
+   "기부금",
+   "쾌척",
+   "후원했",
+   "지원하기로",
+   "backs ",
+   "funds a",
+   "to fund "
+  ],
+  "event": [
+   "forum",
+   "gala",
+   "summit",
+   "seminar",
+   "conference",
+   "roundtable",
+   "workshop",
+   "dinner",
+   "포럼",
+   "세미나",
+   "콘퍼런스",
+   "만찬",
+   "간담회"
+  ],
+  "leader": [
+   "chair",
+   "founder",
+   "chief executive",
+   "ceo",
+   "president of",
+   "managing partner",
+   "회장",
+   "이사장",
+   "대표이사",
+   "창업자"
+  ]
+ },
+ "feeds": [
+  {
+   "name": "Alliance magazine",
+   "url": "https://www.alliancemagazine.org/feed/"
+  },
+  {
+   "name": "Philea",
+   "url": "https://www.philea.eu/feed/"
+  },
+  {
+   "name": "The Guardian, philanthropy",
+   "url": "https://www.theguardian.com/society/philanthropy/rss"
+  },
+  {
+   "name": "Yonhap",
+   "url": "https://en.yna.co.kr/RSS/news.xml"
+  },
+  {
+   "name": "연합뉴스 사회",
+   "url": "https://www.yna.co.kr/rss/society.xml"
+  },
+  {
+   "name": "The Chronicle of Philanthropy",
+   "url": "https://www.philanthropy.com/feed"
+  }
+ ],
+ "gdelt": {
+  "url": "https://api.gdeltproject.org/api/v2/doc/doc",
+  "timespan": "2w",
+  "maxrecords": 50,
+  "delay": 6,
+  "queries": [
+   "(\"school meals\" OR \"food aid\" OR \"food security\" OR malnutrition) (donation OR philanthropist OR gala OR fundraiser) sourcelang:english",
+   "(기부 OR 기탁) (급식 OR 식량 OR 결식) sourcelang:korean"
+  ]
+ },
+ "amount": "(?:[$€£₩]|US\\$|USD|EUR)\\s?\\d[\\d,.]*|\\d[\\d,.]*\\s?(?:million|billion|억\\s?원|만\\s?원|달러)",
+ "opening_chars": 1200
+}

@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app import demo, extract, ingest, rank, resolve, triage
+from app import coattend, collect, demo, extract, flags, ingest, rank, resolve, triage
 from db.init_db import init_db
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,7 +35,20 @@ class Match(BaseModel):
     contact_id: int | None = None
 
 
-def contact_card(conn, cid: int) -> dict:
+def prospect_list(conn, today: date) -> list[dict]:
+    """Ranked prospects with two side notes that do not change the order."""
+    graph, met = flags.load_graph(conn), coattend.shared(conn, today)
+    out = rank.prospects(conn, today)[:100]
+    for p in out:
+        c = conn.execute("SELECT * FROM contact WHERE id=?", (p["contact_id"],)).fetchone()
+        found = flags.check(c, graph)["flags"]
+        p["flag_steps"] = min((f["steps"] for f in found), default=None)
+        m = met.get(p["contact_id"])
+        p["met"] = m and {"shared_events": m["shared_events"], "ratio": m["ratio"], "repeat": len(m["repeat"])}
+    return out
+
+
+def contact_card(conn, cid: int, today: date) -> dict:
     c = conn.execute("SELECT * FROM contact WHERE id=?", (cid,)).fetchone()
     if not c:
         raise ingest.Refused("contact not found")
@@ -47,7 +60,9 @@ def contact_card(conn, cid: int) -> dict:
     org = [{k: p[k] for k in ("org_name", "event", "support", "starts_on", "evidence_quote", "source", "url")}
            for p in rank.through_org(conn, rank.CONFIG).get(cid, [])]
     aliases = [r[0] for r in conn.execute("SELECT alias FROM contact_alias WHERE contact_id=?", (cid,))]
-    return {**{k: c[k] for k in ("id", "external_id", "full_name", "native_name", "org_name", "public_title", "record_kind",
+    links = flags.check(c, flags.load_graph(conn))
+    return {"links": links, "request": flags.request_text(c, links), "met": coattend.shared(conn, today).get(cid),
+            **{k: c[k] for k in ("id", "external_id", "full_name", "native_name", "org_name", "public_title", "record_kind",
                                  "reported_lifetime_usd")},
             "data_issues": json.loads(c["data_issues"]), "listed_usd": round(sum(g["usd"] for g in gifts), 2),
             "gifts": gifts, "events": events, "through_org": org, "aliases": aliases}
@@ -96,7 +111,7 @@ def create_app(path: str | None = None, demo_mode: bool | None = None, model=Non
     def state():
         with db() as c:
             return {"demo": demo_mode, "as_of": str(today), "queue": triage.queue(c), "cases": resolve.open_cases(c),
-                    "prospects": rank.prospects(c, today)[:100],
+                    "prospects": prospect_list(c, today),
                     "waiting": c.execute("SELECT count(*) FROM raw_item WHERE status IN ('accepted','failed')").fetchone()[0]}
 
     @app.post("/api/items")
@@ -109,6 +124,13 @@ def create_app(path: str | None = None, demo_mode: bool | None = None, model=Non
         with db() as c:
             i, created = ingest.add_item(c, *args)
         return {"id": i, "created": created}
+
+    @app.post("/api/collect")
+    def news():
+        if demo_mode:
+            raise ingest.Refused("collection is off in the demo")
+        with db() as c:
+            return collect.collect(c)
 
     @app.post("/api/files")
     async def upload(file: UploadFile = File(...)):
@@ -155,7 +177,7 @@ def create_app(path: str | None = None, demo_mode: bool | None = None, model=Non
     @app.get("/api/contacts/{cid}")
     def card(cid: int):
         with db() as c:
-            return contact_card(c, cid)
+            return contact_card(c, cid, today)
 
     return app
 

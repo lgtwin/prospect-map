@@ -1,10 +1,61 @@
 {
   "_comment": "Untested starting assumptions. See docs/EVENT_PROSPECTS.md.",
-  "window_months": 24, "min_signals": 2, "half_life_months": 12,
-  "role_weight": {"donor": 3, "host": 3, "sponsor": 3, "keynote": 3, "speaker": 2, "panelist": 2, "attendee": 1, "through_org": 1},
-  "giving_roles": ["donor", "sponsor"],
+  "window_months": 24,
+  "min_signals": 2,
+  "half_life_months": 12,
+  "role_weight": {
+    "donor": 3,
+    "host": 3,
+    "sponsor": 3,
+    "keynote": 3,
+    "speaker": 2,
+    "panelist": 2,
+    "attendee": 1,
+    "through_org": 1
+  },
+  "giving_roles": [
+    "donor",
+    "sponsor"
+  ],
   "off_topic_factor": 0.5,
-  "leader_titles": ["chair", "chief executive", "ceo", "founder", "president", "managing partner", "owner", "회장", "대표", "이사장", "창업자"],
-  "not_leader": ["vice", "deputy", "former", "assistant", "부회장", "전 "],
-  "active_min_usd": 1000
+  "leader_titles": [
+    "chair",
+    "chief executive",
+    "ceo",
+    "founder",
+    "president",
+    "managing partner",
+    "owner",
+    "회장",
+    "대표",
+    "이사장",
+    "창업자"
+  ],
+  "not_leader": [
+    "vice",
+    "deputy",
+    "former",
+    "assistant",
+    "부회장",
+    "전 "
+  ],
+  "active_min_usd": 1000,
+  "co_attendance": {
+    "key_donor_min_usd": 1000,
+    "repeat_events": 2
+  },
+  "flag": {
+    "max_steps": 3,
+    "min_closeness": 0.25,
+    "past_factor": 0.5,
+    "link_weight": {
+      "employment": 1,
+      "owner": 1,
+      "founder": 0.9,
+      "board": 0.8,
+      "trustee": 0.8,
+      "shareholder": 0.6,
+      "partner": 0.4
+    }
+  }
 }
