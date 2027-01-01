@@ -89,7 +89,7 @@ footer a{color:var(--teal)}
           <option value="">All patterns</option><option value="major">Major</option>
           <option value="mid">Mid</option><option value="broad_small">Broad, small</option>
         </select>
-        <label><input type="checkbox" id="newOnly" checked> Not yet funding WFP USA</label>
+        <label><input type="checkbox" id="newOnly" checked> No WFP USA grant on file</label>
         <label><input type="checkbox" id="activeOnly" checked> Active</label>
         <span class="count" id="count"></span>
       </div>
@@ -103,8 +103,8 @@ footer a{color:var(--teal)}
       <div class="legend">
         <span><i style="background:#b86a12"></i>School-meals organisation</span>
         <span><i style="background:#1a1c1e"></i>Other peer</span>
-        <span><i style="background:#0b6b68;border-radius:50%"></i>Foundation, not yet funding WFP USA</span>
-        <span><i style="background:#9aa0a4;border-radius:50%"></i>Foundation, already funding WFP USA</span>
+        <span><i style="background:#0b6b68;border-radius:50%"></i>Foundation, no WFP USA grant on file</span>
+        <span><i style="background:#9aa0a4;border-radius:50%"></i>Foundation, WFP USA grant on file</span>
       </div>
     </div>
     <div class="panel method" id="tab-method" hidden></div>
@@ -214,7 +214,7 @@ function method(){
    '<h2>Ranking</h2><p>Private foundations are ranked by how many peer organisations they fund, then by what they paid to those peers in '+D.window_start+'\u2013'+D.as_of_tax_year+'. Only grants matched to a recipient by EIN or by exact name and place are counted.</p>'+
    '<h2>Why this order</h2><p>With every grant to World Food Program USA hidden, the share of foundations that fund it rises with the number of peers they fund.</p>'+
    '<table><tr><th>Peers funded</th><th>Foundations</th><th>Also fund WFP USA</th></tr>'+Object.entries(r).map(([k,x])=>'<tr><td>'+k+'</td><td>'+x.funders+'</td><td><span class="bar" style="width:'+Math.round(x.rate*200)+'px"></span>'+(x.rate*100).toFixed(1)+'%</td></tr>').join('')+'</table>'+
-   '<p>Of the top 20 by this ranking, '+Math.round(v.top20*20)+' fund WFP USA. The pool average is '+(v.base_rate*100).toFixed(1)+'%. A weighted score tried first did no better than chance on the same test. <a style="color:var(--teal)" href="https://github.com/lgtwin/prospect-map/blob/main/docs/VALIDATION.md">Full results and limits</a></p>'+
+   '<p>Of the top 20 by this ranking, '+Math.round(v.top20*20)+' fund WFP USA. The pool average is '+(v.base_rate*100).toFixed(1)+'%. A weighted score tried first did no better than chance on the same test. Much of this effect comes from foundations that fund very many organisations, such as employee-matching programmes; among narrower foundations the ranking is a screening aid, not a forecast. <a style="color:var(--teal)" href="https://github.com/lgtwin/prospect-map/blob/main/docs/VALIDATION.md">Full results and limits</a></p>'+
    '<h2>Not used</h2><p>Home addresses, wealth estimates, political contribution records and social-media profiles. Donor-advised fund sponsors, community foundations and giving platforms are left out because they pass on gifts from unnamed donors.</p>';
 }
 </script>
