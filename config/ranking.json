@@ -1,0 +1,6 @@
+{
+  "_comment": "Untested starting assumptions. See docs/EVENT_PROSPECTS.md.",
+  "window_months": 24, "min_events": 2, "half_life_months": 12,
+  "role_weight": {"host": 3, "sponsor": 3, "speaker": 2, "panelist": 2, "attendee": 1},
+  "active_min_usd": 1000
+}

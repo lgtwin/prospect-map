@@ -1,0 +1,52 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["events"],
+  "properties": {
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "event_kind", "starts_on", "city", "country", "host_org", "is_political", "topics", "people"],
+        "properties": {
+          "name": {"type": "string"},
+          "event_kind": {"enum": ["seminar", "forum", "fundraiser", "committee", "conference", "other"]},
+          "starts_on": {"type": ["string", "null"], "description": "YYYY-MM-DD"},
+          "city": {"type": ["string", "null"]},
+          "country": {"type": ["string", "null"]},
+          "host_org": {"type": ["string", "null"]},
+          "is_political": {"type": "boolean"},
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["slug", "evidence_quote"],
+              "properties": {
+                "slug": {"enum": ["school-meals", "emergency-food", "nutrition", "climate-resilience", "smallholder-farmers", "supply-chain"]},
+                "evidence_quote": {"type": "string"}
+              }
+            }
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["full_name", "native_name", "org_name", "public_title", "role", "evidence_quote"],
+              "properties": {
+                "full_name": {"type": "string"},
+                "native_name": {"type": ["string", "null"]},
+                "org_name": {"type": ["string", "null"]},
+                "public_title": {"type": ["string", "null"]},
+                "role": {"enum": ["host", "sponsor", "speaker", "panelist", "attendee"]},
+                "evidence_quote": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

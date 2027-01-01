@@ -6,3 +6,4 @@ data/prospects.db
 data/raw/*
 !data/raw/.gitkeep
 .DS_Store
+data/local/

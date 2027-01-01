@@ -1,0 +1,140 @@
+"""Demo database: real de-identified gift histories under invented names.
+
+Real:     gift months and amounts, appeals received, lifetime totals
+          (data/demo/gift_history.json, KDD Cup 1998, CC BY 4.0), moved 29 years later.
+Invented: every name, organisation, title, event and article.
+Attendance is drawn without looking at giving, so the demo cannot be used to
+claim that attendance predicts gifts.
+"""
+from __future__ import annotations
+
+import json
+import random
+import sqlite3
+from datetime import date, timedelta
+from pathlib import Path
+
+from app import extract, ingest, resolve, triage
+from db.init_db import init_db
+from pipeline.normalize import org_key, person_key
+
+ROOT = Path(__file__).resolve().parents[1]
+AS_OF, SHIFT_YEARS, SEED = date(2027, 1, 1), 29, 2027
+
+FIRST = "Adela Amara Anton Beatriz Bruno Camille Clara Dario Edith Elias Farah Felix Greta Hana Hugo Ines Ivo Jonas Julia Kaito Karin Lamine Leila Livia Lucas Magnus Marta Mateo Nadia Nils Noor Oscar Paola Petra Rafael Renata Rosa Samir Selma Simon Sofia Stefan Tariq Teresa Thea Tomas Ursula Vera Viktor Yara Yusuf Zofia".split()
+LAST = "Abreu Achterberg Aldana Bakkali Belmonte Bjornstad Brandt Calloway Castellan Dahlgren Delacourt Dimitrov Eklund Escobedo Fairbairn Falk Ferrante Galanis Grell Haddad Halvorsen Ibarra Ilic Jelinek Kallio Karam Kestrel Lindqvist Lorenzi Madaki Marchetti Mensah Montclair Nakagawa Nasser Novotny Okonjo Oyelaran Palmgren Petrescu Quintero Rahmani Rossetti Sandoval Savic Sorensen Takahara Tremblay Urquhart Valdez Verhoeven Wexford Yilmaz Zielinski".split()
+ORG_A = "Halden Brightwater Corvane Meridel Ostrava-Lund Pellworth Quarrylane Ravensmoor Silverbeck Tarnfield Umberlake Veldhaven Wyncastle Yarrowgate Zephyrine Ashcombe Beldray Cindermoor".split()
+ORG_B = ["Family Office", "Foods Cooperative", "Shipping", "Capital", "Foundation", "Logistics", "Institute"]
+TITLES = ["Chair", "Trustee", "Managing Partner", "Founder", "Director", "Board Member", "Chief Executive"]
+
+# (name, native name, organisation, title): cases that real matching has to handle
+SPECIAL = [
+    ("Daniel Moreau", None, "Halden Shipping", "Chief Executive"),
+    ("Daniel Moreau", None, "Ravensmoor Institute", "Director"),
+    ("Mina Lee", "이미나", "Tarnfield Capital", "Managing Partner"),
+    ("Mina Lee", "이민아", "Beldray Foundation", "Trustee"),
+    ("Samir Haddad", None, "Corvane Logistics", "Founder"),
+    ("Samir Haddad", None, "Ashcombe Family Office", "Chair"),
+    ("Seo-yeon Han", "한서연", "Veldhaven Foundation", "Chair"),
+    ("Jiho Park", "박지호", "Silverbeck Foods Cooperative", "Founder"),
+    ("José Álvarez", None, "Meridel Foundation", "Trustee"),
+    ("Mohammed Al-Rashid", None, "Yarrowgate Capital", "Chair"),
+    ("Anneliese Brandt", None, "Pellworth Foundation", "Director"),
+]
+
+
+class Scripted:
+    """Stands in for the local model: returns the prepared answer for an article."""
+    name = "scripted-demo"
+
+    def __init__(self, answers: dict[str, dict]):
+        self.answers = answers
+
+    def __call__(self, article: str) -> str:
+        return json.dumps(next(a for body, a in self.answers.items() if article.strip() in body), ensure_ascii=False)
+
+
+def _shift(ym: str) -> str:
+    return f"{int(ym[:4]) + SHIFT_YEARS}-{ym[5:]}-15"
+
+
+def load_contacts(conn, limit: int | None = None) -> None:
+    rng = random.Random(SEED)
+    data = json.loads((ROOT / "data" / "demo" / "gift_history.json").read_text())
+    used = {(s[0]) for s in SPECIAL}
+    for i, rec in enumerate(data["sample"][:limit]):
+        if i < len(SPECIAL):
+            name, native, org, title = SPECIAL[i]
+        else:
+            native = None
+            while True:
+                name = f"{rng.choice(FIRST)} {rng.choice(LAST)}"
+                if name not in used:
+                    used.add(name); break
+            org, title = f"{rng.choice(ORG_A)} {rng.choice(ORG_B)}", rng.choice(TITLES)
+        cid = conn.execute("""INSERT INTO contact (external_id,full_name,native_name,name_key,org_name,org_key,public_title,
+            record_kind,reported_lifetime_usd,data_issues,is_synthetic) VALUES (?,?,?,?,?,?,?,'existing',?,?,1)""",
+            (rec["record"], name, native, person_key(name), org, org_key(org), title, rec["lifetime_usd"],
+             json.dumps(rec["problems"]))).lastrowid
+        conn.executemany("INSERT INTO contact_gift (contact_id,received_on,amount_usd,source_note) VALUES (?,?,?,?)",
+                         [(cid, _shift(m), usd, "KDD Cup 1998, shifted 29 years") for m, usd in rec["gifts"]])
+    conn.commit()
+
+
+VERB = {"host": "hosted the event", "sponsor": "sponsored the event", "speaker": "gave a talk",
+        "panelist": "joined the panel", "attendee": "attended"}
+THEMES = [("School Meals Roundtable", "school-meals", "The programme was about school meals in rural districts."),
+          ("Forum on Drought and Food", "climate-resilience", "Sessions covered drought and early warning."),
+          ("Smallholder Markets Seminar", "smallholder-farmers", "The seminar looked at smallholder access to markets."),
+          ("Nutrition Partners Conference", "nutrition", "Speakers presented work on nutrition for young children."),
+          ("Humanitarian Logistics Forum", "supply-chain", "The forum dealt with logistics in emergencies."),
+          ("Chamber Music Benefit", None, "The evening raised money for a concert hall.")]
+CITIES = [("Rome", "Italy"), ("Geneva", "Switzerland"), ("Seoul", "South Korea"), ("Nairobi", "Kenya"), ("London", "United Kingdom")]
+
+
+def past_events(conn) -> None:
+    """25 past events, sent through the same triage, extraction and matching."""
+    rng = random.Random(SEED + 1)
+    people = conn.execute("SELECT id, full_name, org_name, public_title FROM contact").fetchall()
+    keen = rng.sample(people[len(SPECIAL):], 45)
+    for n in range(25):
+        theme, slug, line = THEMES[n % len(THEMES)]
+        day = AS_OF - timedelta(days=rng.randint(40, 900))
+        (city, country), name = rng.choice(CITIES), f"{theme} {n + 1}"
+        guests = {p["id"]: p for p in rng.sample(keen, 7) + rng.sample(people[len(SPECIAL):], 2)}
+        sentences, out = [], []
+        for p in guests.values():
+            role = rng.choices(list(VERB), [1, 1, 3, 3, 6])[0]
+            s = f"{p['full_name']}, {p['public_title']} of {p['org_name']}, {VERB[role]}."
+            sentences.append(s)
+            out.append({"full_name": p["full_name"], "native_name": None, "org_name": p["org_name"],
+                        "public_title": p["public_title"], "role": role, "evidence_quote": s})
+        body = f"{name} took place in {city} on {day}. {line}\n" + "\n".join(sentences)
+        answer = {"events": [{"name": name, "event_kind": "forum", "starts_on": str(day), "city": city, "country": country,
+                  "host_org": None, "is_political": False,
+                  "topics": [{"slug": slug, "evidence_quote": line}] if slug else [], "people": out}]}
+        item, _ = ingest.add_item(conn, "text", body, name, publisher="Demo Wire", published_on=str(day), synthetic=1)
+        triage.decide(conn, item, "accepted")
+        resolve.process(conn, extract.run(conn, item, Scripted({body: answer})))
+
+
+def articles() -> list[dict]:
+    return json.loads((ROOT / "data" / "demo" / "articles.json").read_text(encoding="utf-8"))
+
+
+def new_articles(conn) -> None:
+    for a in articles():
+        ingest.add_item(conn, "text", a["body"], a["title"], publisher=a["publisher"],
+                        published_on=a["published_on"], synthetic=1)
+
+
+def scripted_model() -> Scripted:
+    return Scripted({a["body"]: a["answer"] for a in articles()})
+
+
+def build(path: str | Path = ":memory:") -> sqlite3.Connection:
+    conn = init_db(path)
+    conn.row_factory = sqlite3.Row
+    if not conn.execute("SELECT 1 FROM contact LIMIT 1").fetchone():
+        load_contacts(conn); past_events(conn); new_articles(conn)
+    return conn

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prospect-map: events</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f4ef;--card:#fff;--ink:#1a1c1e;--mute:#62666a;--line:#dedbd2;--teal:#0b6b68;--soft:#d9ebe9;--amber:#9a560b;--amber-soft:#f6e6cf;--grey:#ecebe6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Segoe UI","Malgun Gothic",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding:14px 24px 0;border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0}header a{color:var(--mute)}nav{margin-left:auto;display:flex}
+button{font:inherit;cursor:pointer}nav button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px 12px;color:var(--mute)}
+nav button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--teal)}
+.synth{background:var(--amber-soft);color:var(--amber);padding:7px 24px;font-size:13px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;padding:18px 24px;max-width:1400px;margin:0 auto}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:6px;min-width:0}.pad{padding:16px 18px}
+.row{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #eeece5;padding:11px 16px;color:inherit}
+.row:hover{background:#faf9f5}.row.sel{background:var(--soft)}.row b{font-weight:600}.sub{color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:9px;background:var(--grey);color:var(--mute);margin:2px 4px 0 0}
+.tag.t{background:var(--soft);color:var(--teal)}.tag.w{background:var(--amber-soft);color:var(--amber)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-top:1px solid var(--line)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:5px;padding:7px 14px}.btn.p{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+kbd{font:12px ui-monospace,monospace;opacity:.65;margin-left:6px}h2{font-size:16px;margin:0 0 3px;line-height:1.35}h3{font-size:12px;color:var(--mute);margin:18px 0 6px}
+.body{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid #eeece5;vertical-align:top}th{font-size:12px;color:var(--mute)}.n{text-align:right}
+.add{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}.add textarea{flex:1 1 220px;min-height:38px;height:38px;resize:vertical;font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:5px}
+.stats{display:flex;gap:26px;margin:14px 0 0;flex-wrap:wrap}.stats b{display:block;font-size:17px}.stats span{font-size:12px;color:var(--mute)}
+.empty{color:var(--mute);padding:34px;text-align:center}#msg{padding:0 24px;color:var(--amber);min-height:0}#msg:not(:empty){padding:10px 24px 0}
+[hidden]{display:none!important}.list{max-height:calc(100vh - 190px);overflow:auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:12px}header{padding:12px 12px 0}nav{margin:0}.list{max-height:46vh}}
+</style></head><body>
+<header><h1>prospect-map</h1><a href="index.html" id="back" hidden>Foundations</a>
+<nav role="tablist"><button role="tab" data-t="review" aria-selected="true">Review</button><button role="tab" data-t="match" aria-selected="false">Matches</button><button role="tab" data-t="rank" aria-selected="false">Prospects</button></nav></header>
+<div class="synth" id="synth" hidden>Synthetic people and events. Gift histories are real, de-identified and moved 29 years later.</div><div id="msg" role="status"></div>
+<main><section class="panel"><form class="add" id="add" hidden><textarea id="src" aria-label="Link or text" placeholder="Paste a link or text"></textarea><button class="btn">Add</button><label class="btn">File<input type="file" id="file" accept=".pdf,.txt,.html,.htm" hidden></label></form><div class="list" id="list"></div></section><section class="panel" id="detail"></section></main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const usd=n=>'$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:0});
+const REASONS={not_relevant:'Not relevant',no_named_people:'No named people',duplicate:'Duplicate',unreliable_source:'Unreliable source',political:'Political',other:'Other'};
+const ISSUES={lifetime_count_exceeds_listed_gifts:'More gifts reported than listed',several_gifts_same_month:'Several gifts in one month',listed_gifts_exceed_lifetime_total:'Listed gifts exceed reported total',first_gift_date_missing:'First gift date missing',date_without_amount:'Gift date without amount',gift_without_valid_date:'Gift without a valid date'};
+let S,T='review',sel={},asking=false,STATIC=null,past=[];
+async function api(path,body){
+  if(STATIC)return fake(path,body);
+  const r=await fetch(path,body===undefined?{}:{method:'POST',headers:body instanceof FormData?{}:{'Content-Type':'application/json'},body:body instanceof FormData?body:JSON.stringify(body)});
+  const j=await r.json();if(!r.ok)throw Error(j.error||'Request failed');return j}
+function fake(path,body){                       // published demo: nothing is saved
+  if(path==='/api/state')return STATIC.state;
+  let m=path.match(/contacts\/(\d+)/);if(m)return STATIC.cards[m[1]];
+  const st=STATIC.state;
+  if(m=path.match(/items\/(\d+)\/triage/)){const i=st.queue.findIndex(x=>x.id==m[1]),x=st.queue[i];past.push({i,x,a:body.status==='accepted'});
+    if(body.status==='later')x.status='later';else st.queue.splice(i,1);if(body.status==='accepted'){STATIC.ok=STATIC.ok||[];STATIC.ok.push(x.id);st.waiting++}return{}}
+  if(path==='/api/undo'){const p=past.pop();if(!p)return{id:null};if(!st.queue.includes(p.x))st.queue.splice(p.i,0,p.x);p.x.status='new';if(p.a){STATIC.ok.pop();st.waiting--}return{id:p.x.id}}
+  if(path==='/api/extract'){const r=STATIC.ok.map(id=>{const e=STATIC.extracted[id];st.cases.push(...e.cases);return{item:id,auto:e.auto,pending:e.cases.length,dropped:e.dropped,error:null}});STATIC.ok=[];past=[];st.waiting=0;return{results:r}}
+  if(m=path.match(/cases\/(\d+)/)){st.cases=st.cases.filter(c=>c.id!=m[1]);return{}}
+}
+async function load(){S=await api('/api/state');draw()}
+const act=async f=>{$('#msg').textContent='';try{await f();await load()}catch(e){$('#msg').textContent=e.message}};
+function draw(){
+  document.querySelectorAll('nav button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.t===T);const n={review:S.queue.length,match:S.cases.length,rank:S.prospects.length}[b.dataset.t];b.textContent={review:'Review',match:'Matches',rank:'Prospects'}[b.dataset.t]+' '+n});
+  $('#add').hidden=T!=='review'||!!STATIC;({review,match,rank})[T]()}
+const pick=(a,k)=>{let x=a.find(i=>i[k]===sel[T]);if(!x){x=a[0];sel[T]=x?.[k]}return x};
+const rows=(a,k,f)=>$('#list').innerHTML=a.map(x=>'<button class="row'+(x[k]===sel[T]?' sel':'')+'" data-id="'+x[k]+'">'+f(x)+'</button>').join('')||'<div class="empty">Nothing waiting</div>';
+function review(){
+  const x=pick(S.queue,'id');
+  rows(S.queue,'id',q=>'<b>'+esc(q.title)+'</b><div class="sub">'+esc([q.publisher,q.published_on].filter(Boolean).join(', '))+(q.status==='later'?' · Later':'')+'</div>'+(q.political_hint?'<span class="tag w">Possibly political</span>':'')+Object.entries(q.topics).map(([k,n])=>'<span class="tag t">'+k+' '+n+'</span>').join(''));
+  const ex='<button class="btn p" data-a="extract"'+(S.waiting?'':' disabled')+'>Extract '+S.waiting+'</button>';
+  $('#detail').innerHTML=x?'<div class="pad"><h2>'+esc(x.title)+'</h2><div class="sub">'+esc([x.publisher,x.published_on].filter(Boolean).join(', '))+'</div><div class="body">'+esc(x.body)+'</div></div><div class="acts">'+(asking?Object.entries(REASONS).map(([k,v])=>'<button class="btn" data-r="'+k+'">'+v+'</button>').join(''):'<button class="btn p" data-a="accepted">Accept<kbd>A</kbd></button><button class="btn" data-a="reject">Reject<kbd>R</kbd></button><button class="btn" data-a="later">Later<kbd>L</kbd></button><button class="btn" data-a="undo">Undo<kbd>Z</kbd></button><span style="flex:1"></span>'+ex)+'</div>':'<div class="empty">Review is empty</div><div class="acts"><button class="btn" data-a="undo">Undo<kbd>Z</kbd></button>'+ex+'</div>'}
+function match(){
+  const x=pick(S.cases,'id');
+  rows(S.cases,'id',c=>'<b>'+esc(c.person.full_name)+'</b><div class="sub">'+esc(c.person.org_name||'Organisation not stated')+'</div><span class="tag">'+c.candidates.length+' possible</span>');
+  $('#detail').innerHTML=x?'<div class="pad"><h2>'+esc(x.person.full_name)+'</h2><div class="sub">'+esc([x.person.public_title,x.person.org_name].filter(Boolean).join(', ')||'Organisation not stated')+'</div><h3>'+esc(x.event)+', '+esc(x.starts_on||'date not stated')+'</h3><div>'+esc(x.person.evidence_quote)+'</div><h3>Contacts on file</h3>'+(x.candidates.length?'<table><tr><th>Contact</th><th class="n">Name</th><th class="n">Organisation</th><th></th></tr>'+x.candidates.map(c=>'<tr><td><b>'+esc(c.full_name)+'</b>'+(c.native_name?' '+esc(c.native_name):'')+'<div class="sub">'+esc([c.public_title,c.org_name].filter(Boolean).join(', '))+'</div></td><td class="n">'+c.name_score+'%</td><td class="n">'+(c.org_score===null?'n/a':c.org_score+'%')+'</td><td class="n"><button class="btn" data-same="'+c.contact_id+'">Same</button></td></tr>').join('')+'</table>':'<div class="sub">None</div>')+'</div><div class="acts"><button class="btn p" data-new="1">New contact</button></div>':'<div class="empty">No matches to check</div>'}
+const why=p=>{const n=p.events.length;return n+' events in 24 months, '+p.lead_roles+' in a leading role, '+(p.recent_usd>0?usd(p.recent_usd)+' given in that time':'no gift on file in that time')};
+async function rank(){
+  const x=pick(S.prospects,'contact_id');
+  rows(S.prospects,'contact_id',p=>'<b>'+esc(p.full_name)+'</b><div class="sub">'+esc([p.public_title,p.org_name].filter(Boolean).join(', '))+'</div><div class="sub">'+why(p)+'</div>');
+  if(!x){$('#detail').innerHTML='<div class="empty">No contacts with two or more recent events</div>';return}
+  const c=await api('/api/contacts/'+x.contact_id);if(T!=='rank'||sel.rank!==x.contact_id)return;
+  $('#detail').innerHTML='<div class="pad"><h2>'+esc(c.full_name)+(c.native_name?' '+esc(c.native_name):'')+'</h2><div class="sub">'+esc([c.public_title,c.org_name].filter(Boolean).join(', '))+(c.external_id?' · '+esc(c.external_id):'')+'</div><div class="stats"><div><b>'+x.events.length+'</b><span>Recent events</span></div><div><b>'+usd(c.listed_usd)+'</b><span>Listed gifts</span></div>'+(c.reported_lifetime_usd===null?'':'<div><b>'+usd(c.reported_lifetime_usd)+'</b><span>Reported lifetime</span></div>')+'</div>'+(c.data_issues.length?'<h3>Check the record</h3>'+c.data_issues.map(i=>'<span class="tag w">'+(ISSUES[i]||esc(i))+'</span>').join(''):'')+'<h3>Events</h3><table>'+c.events.map(e=>'<tr><td style="white-space:nowrap">'+esc(e.starts_on)+'</td><td><b>'+esc(e.name)+'</b><div class="sub">'+esc(e.evidence_quote)+'</div></td><td>'+esc(e.role)+'</td></tr>').join('')+'</table><h3>Gifts by year</h3>'+(c.gifts.length?'<table>'+c.gifts.map(g=>'<tr><td>'+g.year+'</td><td class="n">'+g.gifts+(g.gifts==1?' gift':' gifts')+'</td><td class="n">'+usd(g.usd)+'</td></tr>').join('')+'</table>':'<div class="sub">No gift on file</div>')+'</div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.t){T=d.t;asking=false;draw()}else if(d.id){sel[T]=+d.id;asking=false;draw()}
+  else if(d.a)go(d.a);else if(d.r){asking=false;act(()=>api('/api/items/'+sel.review+'/triage',{status:'rejected',reason:d.r}))}
+  else if(d.same)act(()=>api('/api/cases/'+sel.match,{decision:'same',contact_id:+d.same}));else if(d.new)act(()=>api('/api/cases/'+sel.match,{decision:'new'}))});
+function go(a){if(a==='reject'){if(sel.review){asking=true;draw()}return}asking=false;
+  if(a==='undo')return act(()=>api('/api/undo',{}));
+  if(a==='extract')return act(async()=>{$('#msg').textContent='Extracting';const r=await api('/api/extract',{}),t=k=>r.results.reduce((n,x)=>n+(x[k]||0),0),bad=r.results.filter(x=>x.error);$('#msg').textContent=t('auto')+' linked, '+t('pending')+' to check'+(bad.length?', '+bad.length+' failed: '+bad[0].error:'');T=t('pending')?'match':T});
+  if(sel.review)act(()=>api('/api/items/'+sel.review+'/triage',{status:a}))}
+document.addEventListener('keydown',e=>{if(T!=='review'||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;const a={a:'accepted',r:'reject',l:'later',z:'undo'}[e.key.toLowerCase()];
+  if(asking){const k=Object.keys(REASONS)[+e.key-1];if(k){asking=false;act(()=>api('/api/items/'+sel.review+'/triage',{status:'rejected',reason:k}))}else if(e.key==='Escape'){asking=false;draw()}return}if(a){e.preventDefault();go(a)}});
+$('#add').addEventListener('submit',e=>{e.preventDefault();const v=$('#src').value.trim();if(v)act(async()=>{const r=await api('/api/items',/^https?:\/\/\S+$/.test(v)?{url:v}:{text:v});$('#src').value='';sel.review=r.id;if(!r.created)$('#msg').textContent='Already added'})});
+$('#file').addEventListener('change',e=>{const f=new FormData();f.append('file',e.target.files[0]);act(()=>api('/api/files',f));e.target.value=''});
+(async()=>{if(!['127.0.0.1','localhost'].includes(location.hostname)||window.DEMO_DATA){STATIC=window.DEMO_DATA||await(await fetch('events.json')).json();STATIC.ok=[];$('#back').hidden=false}
+  await load();$('#synth').hidden=!S.demo})().catch(e=>$('#msg').textContent=e.message);
+</script></body></html>

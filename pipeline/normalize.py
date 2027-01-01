@@ -56,3 +56,29 @@ def is_merge_candidate(name_a: str, state_a: str | None,
     if not key_a or not key_b:
         return False
     return fuzz.ratio(key_a, key_b) >= MERGE_CANDIDATE_THRESHOLD
+
+
+_TITLES = {"MR", "MRS", "MS", "DR", "PROF", "PROFESSOR", "SIR", "DAME"}
+
+
+def person_key(name: str) -> str:
+    """Comparison key for a person's name in any script.
+
+    Keeps letters of every script (name_key keeps A-Z only), folds accents and
+    case, drops titles, and sorts Latin words so "LEE, Mina" equals "Mina Lee".
+    """
+    text = unicodedata.normalize("NFKD", name or "")
+    text = "".join(ch for ch in text if not unicodedata.combining(ch))
+    text = unicodedata.normalize("NFKC", text).upper()
+    text = "".join(ch if ch.isalpha() else " " for ch in text.replace("-", "").replace("'", ""))
+    words = [w for w in text.split() if w not in _TITLES]
+    if not words:
+        return ""
+    return " ".join(sorted(words)) if all(w.isascii() for w in words) else "".join(words)
+
+
+def org_key(name: str | None) -> str:
+    """name_key for Latin names, a script-preserving key otherwise."""
+    if not name:
+        return ""
+    return name_key(name) if name.isascii() or name_key(name) else person_key(name)

@@ -118,7 +118,7 @@ CREATE TABLE IF NOT EXISTS diligence (
     id         INTEGER PRIMARY KEY,
     org_id     INTEGER NOT NULL REFERENCES org(id),
     item       TEXT NOT NULL,
-    result     TEXT NOT NULL CHECK (result IN ('clear', 'flag', 'not_checked')),
+    result     TEXT NOT NULL CHECK (result IN ('flag', 'not_found', 'not_checked')),
     source_id  INTEGER REFERENCES source(id)
 );
 

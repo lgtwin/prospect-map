@@ -7,8 +7,17 @@ fund organisations like ours, and which of them fund several at once?* Starting 
 list of peer organisations, it pulls their funders from public US tax filings, ranks the
 funders, and shows the overlaps as a network map. Every figure links back to its source.
 
-Status: in development. Data collection, ranking and the backtest work; the web
-screens and the AI drafting steps are being built.
+It also has a second, local tool for individuals: articles about events go in, a person
+picks the relevant ones, a model on the same machine extracts who took part, and the
+names are matched to contacts already on file. Contacts who keep appearing at relevant
+events but have little recent giving on file come out on top.
+
+| Part | State |
+| --- | --- |
+| Foundation funders: collection, ranking, backtest, web page | Works on public filings |
+| Event prospects: intake, review, matching, ranking, local web app | Works on demo data |
+| Extraction with a real local model | Code written, not yet measured |
+| Automatic news collection, relationship distance, co-attendance, CRM export | Not built |
 
 This is an independent personal project. It is not affiliated with or endorsed by the
 World Food Programme or any organisation named in the data.
@@ -23,14 +32,13 @@ World Food Programme or any organisation named in the data.
 4. Funders are ranked by how many peers they fund, then by recent giving. A backtest
    chose this order over a weighted score that failed; see
    [docs/VALIDATION.md](docs/VALIDATION.md).
-5. An AI step drafts a short profile from the stored facts only. Sentences without a
-   source are dropped, and nothing is shown as final until a person approves it.
 
 ## Data sources
 
 | Source | Used for |
 | --- | --- |
 | [funder-graph](https://funders.opengrants.io/) (IRS Form 990 / 990-PF grant data) | Who funded whom, how much, in which year |
+| [KDD Cup 1998](https://doi.org/10.24432/C5401H) (UCI, CC BY 4.0) | Real, unnamed gift histories for the event prospects demo |
 | [ProPublica Nonprofit Explorer API](https://projects.propublica.org/nonprofits/api) | Organisation identity, classification and assets |
 
 See [docs/SOURCES.md](docs/SOURCES.md) for what was checked against each source and the
@@ -42,7 +50,9 @@ known limits.
 - No home addresses, wealth estimates, political data or social-media scraping.
 - US Federal Election Commission contributor data is not used; using it to solicit
   donations is prohibited.
-- The donor-management screens run on synthetic data and say so.
+- Names, organisations and events in the demo are invented, and the screen says so. Real
+  articles and contacts stay in `data/local/`, which is not committed.
+- Articles are sent only to a model on the same machine; other addresses are refused.
 
 ## Run it
 
@@ -50,9 +60,15 @@ known limits.
 pip install -r requirements.txt
 python db/init_db.py
 python -m pytest -q
+DEMO=1 python -m app.server          # event prospects demo, http://127.0.0.1:8000
+python -m app.server                 # empty database, local model at 127.0.0.1:1234
+python -m scripts.eval_extraction    # score the local model on the demo articles
 ```
+
+On Windows PowerShell, set the variable first: `$env:DEMO=1; python -m app.server`.
+See [docs/EVENT_PROSPECTS.md](docs/EVENT_PROSPECTS.md) for the method and its limits.
 
 ## Built with AI assistance
 
 The author designs the method, sets the rules and reviews the output; the code is written
-with Claude. Prompts and model details for every AI step are kept in `agents/`.
+with Claude. Prompts and model details for every AI step are kept in `prompts/`.
