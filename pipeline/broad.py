@@ -24,6 +24,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "out"
 CUTOFF = 2021
 MIN_FUNDERS, MIN_SHARED, SMOOTH = 20, 3, 20
+FOCUS_MAX = 50
+MAJOR_USD = 25000
 KS = (20, 50, 100, 500)
 PEER_COUNTS = (20, 50, 100)
 
@@ -78,14 +80,24 @@ def hits(rows, key, positives: set[str]) -> dict:
     return {f"top{k}": sum(r[0] in positives for r in ranked[:k]) for k in KS}
 
 
-def evaluate(con, target: str, hand: list[str]) -> dict:
-    train_funders = {r[0] for r in con.execute("SELECT f FROM tr WHERE r = ?", [target]).fetchall()}
-    first = con.execute("SELECT f, min(y) FROM g WHERE r = ? GROUP BY f", [target]).fetchall()
-    positives = {f for f, y in first if y > CUTOFF}
+def focused(con, source: str, table: str) -> None:
+    """Same pairs, keeping only foundations that fund 2 to FOCUS_MAX recipients.
+    Very broad funders (mostly employee-matching programmes) fund almost
+    everything, so they dominate any overlap measure."""
+    con.execute(f"""CREATE OR REPLACE TABLE {table} AS SELECT p.* FROM {source} p
+                    JOIN {source}_f s USING (f) WHERE s.breadth BETWEEN 2 AND {FOCUS_MAX}""")
+    con.execute(f"CREATE OR REPLACE TABLE {table}_f AS SELECT f, count(*) breadth, sum(usd) total FROM {table} GROUP BY f")
+
+
+def evaluate(con, target: str, hand: list[str], table: str = "tr", min_usd: int = 0) -> dict:
+    train_funders = {r[0] for r in con.execute(f"SELECT f FROM {table} WHERE r = ?", [target]).fetchall()}
+    first = con.execute("SELECT f, min(y), sum(usd) FILTER (WHERE y > ?) FROM g WHERE r = ? GROUP BY f",
+                        [CUTOFF, target]).fetchall()
+    positives = {f for f, y, usd in first if y > CUTOFF and (usd or 0) >= min_usd}
     result = {"train_funders": len(train_funders)}
     for count in PEER_COUNTS:
-        peers = [p[0] for p in data_peers(con, "tr", target, count)]
-        rows = rank_candidates(con, "tr", target, peers, hand)
+        peers = [p[0] for p in data_peers(con, table, target, count)]
+        rows = rank_candidates(con, table, target, peers, hand)
         active = {r[0] for r in rows}
         pos = positives & active
         result.update({"candidates": len(rows), "new_funders_after_cutoff": len(pos),
@@ -109,6 +121,8 @@ def main() -> None:
     load(con)
     pairs(con, "tr", CUTOFF)
     pairs(con, "al", None)
+    focused(con, "tr", "trf")
+    focused(con, "al", "alf")
     size = con.execute("SELECT (SELECT count(*) FROM g), (SELECT count(*) FROM al), "
                        "(SELECT count(*) FROM al_f), (SELECT count(DISTINCT r) FROM al)").fetchone()
 
@@ -116,10 +130,13 @@ def main() -> None:
               "confirmed_private_foundation_grants": size[0], "funder_recipient_pairs": size[1],
               "foundations": size[2], "recipients": size[3],
               "rules": {"min_funders": MIN_FUNDERS, "min_shared_funders": MIN_SHARED, "smoothing": SMOOTH},
-              "time_split": {}}
+              "time_split": {}, "time_split_focused": {}, "time_split_focused_major": {}}
+    report["rules"].update({"focused_max_recipients": FOCUS_MAX, "major_usd_after_cutoff": MAJOR_USD})
     for ein, name in targets.items():
         others = [e for e in targets if e != ein]
         report["time_split"][name] = evaluate(con, ein, others)
+        report["time_split_focused"][name] = evaluate(con, ein, others, "trf")
+        report["time_split_focused_major"][name] = evaluate(con, ein, others, "trf", MAJOR_USD)
 
     # Data-chosen peers and sector view for the reference organisation, all years.
     peers = data_peers(con, "al", ref["ein"], 100)
@@ -141,8 +158,17 @@ def main() -> None:
                            "sectors": [{"ntee_major": s, "foundations": n, "also_fund_reference": a,
                                         "rate": round(a / n, 5), "lift": round(a / n / base, 2)} for s, n, a in sectors]}
 
-    top = [p[0] for p in peers[:50]]
-    rows = rank_candidates(con, "al", ref["ein"], top, list(hand))
+    fpeers = data_peers(con, "alf", ref["ein"], 100)
+    fn = con.execute("SELECT count(*) FROM alf_f").fetchone()[0]
+    fw = con.execute("SELECT count(*) FROM alf WHERE r = ?", [ref["ein"]]).fetchone()[0]
+    report["reference"].update({"focused_foundations": fn, "focused_foundations_funding_it": fw})
+    with (OUT / "data_peers_wfp_usa_focused.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["recipient_ein", "name", "ntee", "funders", "shared_with_target", "share", "lift", "hand_picked"])
+        for r, n, a, _ in fpeers:
+            w.writerow([r, info[r][0], info[r][1], n, a, round(a / n, 4), round(a / n / (fw / fn), 1), r in hand])
+    top = [p[0] for p in fpeers[:50]]
+    rows = rank_candidates(con, "alf", ref["ein"], top, list(hand))
     names = dict(con.execute("SELECT f, name FROM names").fetchall())
     rows.sort(key=lambda r: (-r[3], -r[2], r[0]))
     with (OUT / "prospects_data_peers.csv").open("w", newline="", encoding="utf-8") as fh:
