@@ -1,16 +1,25 @@
 # prospect-map
 
-A demonstration tool for donor prospect research that uses only open, public data.
+A demonstration tool for donor prospect research. It reads news about sector events, records who
+took part and what was on the agenda, and adds that to the contacts a charity already has.
 
-It answers one question a fundraising team asks all the time: *which foundations already
-fund organisations like ours, and which of them fund several at once?* Starting from a
-list of peer organisations, it pulls their funders from public US tax filings, ranks the
-funders, and shows the overlaps as a network map. Every figure links back to its source.
+It answers one question: *who gives elsewhere and keeps coming to events on our themes, but has
+never given to us?*
 
-It also has a second, local tool for individuals: articles about events go in, a person
-picks the relevant ones, a model on the same machine extracts who took part, and the
-names are matched to contacts already on file. Contacts who give, speak or appear elsewhere,
-or whose organisation funds related work, but have little recent giving on file come out on top.
+1. Import contacts and gifts from a CRM as CSV.
+2. Collect news from feeds, or paste a link, text or file. A person picks what is relevant.
+3. A model on the same machine extracts events, people and roles. Every fact needs a sentence
+   from the article, or it is dropped.
+4. People are matched to contacts on file. Unclear matches wait for a person.
+5. Prospects are ranked, and `Untapped` shows those who gave elsewhere, took part in three or more
+   events on priority themes and have no gift on record.
+6. Export contacts and activities as CSV, keyed by the CRM's own id.
+
+The themes belong to the organisation. Edit `config/topics.json`, or point `TOPICS_FILE` at another
+list such as `config/examples/refugees.json`.
+
+A second part works on foundations: starting from a list of similar organisations, it pulls their
+funders from public US tax filings, ranks them and shows the overlaps as a network map.
 
 | Part | State |
 | --- | --- |
@@ -19,12 +28,13 @@ or whose organisation funds related work, but have little recent giving on file 
 | Extraction with a real local model | First small test done: 10 of 14 people found, none wrong |
 | News collection from feeds | Works; tried on 30 real articles. GDELT search is written but has not returned results yet |
 | Recorded links to a watch list, shared events with key donors | Works on demo data |
-| CRM export | Not built |
+| CRM import and export | Works as CSV files, tested on demo data. No live connection to a CRM |
+| Untapped prospects | Works on demo data. Whether they go on to give has not been tested |
 
 This is an independent personal project. It is not affiliated with or endorsed by the
 World Food Programme or any organisation named in the data.
 
-## How it works
+## How the foundation part works
 
 1. `config/peers.json` lists a topic (first: school meals) and its peer organisations,
    each identified by its EIN.
@@ -48,7 +58,10 @@ known limits.
 
 ## Ground rules
 
-- Organisations first. Individuals appear only in public roles listed in filings.
+- In the foundation part, individuals appear only in public roles listed in filings. In the event
+  part they appear as named in an article that a person has accepted.
+- Before real use: a legal basis, notice to the people listed, a way to object, and a deletion date.
+  None of these is built.
 - No home addresses, wealth estimates, political data or social-media scraping.
 - US Federal Election Commission contributor data is not used; using it to solicit
   donations is prohibited.
@@ -66,6 +79,8 @@ DEMO=1 python -m app.server          # event prospects demo, http://127.0.0.1:80
 python -m app.server                 # empty database, local model at 127.0.0.1:1234
 python -m app.collect                # fetch news into Review
 python -m app.flags links.csv        # load recorded links or a watch list
+python -m app.crm import contacts.csv gifts.csv   # from a CRM
+python -m app.crm export out                      # back to a CRM
 python -m scripts.eval_extraction    # score the local model on the demo articles
 ```
 

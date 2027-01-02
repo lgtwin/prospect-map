@@ -48,11 +48,32 @@ top 10:
 
 | Change | Same in top 10 |
 | --- | --- |
-| All roles count the same | 7 |
+| All roles count the same | 8 |
 | Half-life 6 / 24 months | 9 / 8 |
 | At least 3 signals | 10 |
 | Other causes count in full / not at all | 9 / 10 |
 | No links through organisations | 10 |
+
+## Untapped prospects
+
+A contact is marked untapped when all three hold:
+
+- no gift on file, and no lifetime total reported by the CRM
+- at least one gift or sponsorship elsewhere in the last 24 months
+- took part in at least three events in that time on the organisation's own themes (a setting). An
+  event where the only record is a gift does not count as taking part
+
+This is a place to start, not a forecast. Nothing here shows that these people will give. The way
+to find out is to contact them and a random group of other non-donors with the same message, and
+compare what each group gives.
+
+## To and from a CRM
+
+`python -m app.crm import` reads contacts and gifts. A contact with the same external id is updated,
+a repeated gift file adds nothing, and one bad line stops the whole import. `export` writes
+`contacts.csv` (one row per prospect) and `activities.csv` (one row per person and event, with the
+sentence and the source). People first seen in the news get an id that starts with PM. Nothing is
+sent anywhere: a person loads the files.
 
 ## Recorded links: a flag, not a decision
 
@@ -92,7 +113,7 @@ Key donors have US$1,000 or more on file in total (a setting; a high-value team 
 - donors met again: the same key donor at two or more events
 
 Attending the same event does not show that two people know each other. In the demo,
-attendance was drawn at random, and the sum comes to 0.97 times what chance gives, as they
+attendance was drawn at random, and the sum comes to 0.94 times what chance gives, as they
 should. The list can be ordered by donors met again; the main order does not use it.
 
 ## News collection
@@ -130,6 +151,7 @@ answered one test call and then limited or refused the rest, so that route is un
 | Gift months and amounts, appeals received, lifetime totals | Real. 400 records from KDD Cup 1998, a US veterans organisation's mailing file. Names were never in it. |
 | Dates | Moved 29 years later so that the time window works |
 | Names, organisations, titles, events, articles, links, watch list | Invented |
+| Ten contacts with no gift on file | Invented, with gifts to other causes placed on purpose so that the filter has something to show |
 
 Age, income, postcode, neighbourhood and religion-related fields in the source were not
 read. Attendance was drawn without looking at giving, so the demo cannot show that the two
@@ -177,7 +199,6 @@ Studio itself has not been tried. Repeat the test with `python -m scripts.eval_e
 
 - Korean and Latin spellings of an organisation are not linked to each other, so a Korean
   article about a company does not reach a contact filed under its English name.
-- CRM export is not built.
 - Links and the watch list are loaded by hand from CSV files. No real list is included, and
   people on a list are not matched, because a name alone is not proof.
 

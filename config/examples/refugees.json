@@ -1,0 +1,8 @@
+{
+  "refugee-protection": ["refugee", "asylum", "forced displacement", "forcibly displaced", "난민", "강제 실향"],
+  "statelessness": ["stateless", "statelessness", "무국적"],
+  "shelter": ["refugee camp", "emergency shelter", "shelter", "임시 거처"],
+  "refugee-education": ["refugee education", "scholarship", "난민 교육"],
+  "livelihoods": ["livelihood", "job training", "self-reliance", "생계", "자립"],
+  "emergency-response": ["emergency appeal", "humanitarian", "earthquake", "긴급 구호", "인도주의"]
+}

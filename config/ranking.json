@@ -2,6 +2,7 @@
   "_comment": "Untested starting assumptions. See docs/EVENT_PROSPECTS.md.",
   "window_months": 24,
   "min_signals": 2,
+  "untapped_min_priority_events": 3,
   "half_life_months": 12,
   "role_weight": {
     "donor": 3,

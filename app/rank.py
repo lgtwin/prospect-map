@@ -70,7 +70,10 @@ def ranked(conn, as_of: date, cfg: dict | None = None) -> list[dict]:
                              (cid, since)).fetchone()
         ever = conn.execute("SELECT coalesce(sum(amount_usd),0), max(received_on) FROM contact_gift WHERE contact_id=?", (cid,)).fetchone()
         c = conn.execute("SELECT * FROM contact WHERE id=?", (cid,)).fetchone()
-        out.append({"contact_id": cid, "full_name": c["full_name"], "native_name": c["native_name"], "org_name": c["org_name"],
+        never = ever[0] <= 0 and not c["reported_lifetime_usd"]
+        on_priority = sum(bool(s["topics"]) and s["role"] not in ("through_org", *cfg["giving_roles"]) for s in signals)
+        out.append({"never_gave": never, "priority_events": on_priority,
+                    "untapped": never and bool(gave) and on_priority >= cfg["untapped_min_priority_events"], "contact_id": cid, "full_name": c["full_name"], "native_name": c["native_name"], "org_name": c["org_name"],
                     "public_title": c["public_title"], "record_kind": c["record_kind"], "score": round(total, 3),
                     "signals": signals, "gave_elsewhere": len(gave), "through_org": sum(s["role"] == "through_org" for s in signals),
                     "spoke": sum(s["role"] in ("host", "keynote", "speaker", "panelist") for s in signals),

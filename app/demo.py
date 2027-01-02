@@ -141,6 +141,45 @@ def past_programmes(conn) -> None:
 LISTED = [("Greyfell Holdings", "labour"), ("Tarrowmere Trading", "sanctions")]
 
 
+NEVER_GAVE = 10
+
+
+def never_givers(conn) -> None:
+    """Invented people with no gift on file who turn up in later event reports."""
+    rng = random.Random(SEED + 3)
+    used = {r[0] for r in conn.execute("SELECT full_name FROM contact")}
+    regulars = [(r["full_name"], r["public_title"], r["org_name"]) for r in conn.execute("""SELECT DISTINCT c.full_name, c.public_title, c.org_name
+        FROM participation p JOIN contact c ON c.id=p.contact_id ORDER BY c.id""")]
+    people, givers = [], set()
+    while len(people) < NEVER_GAVE:
+        name = f"{rng.choice(FIRST)} {rng.choice(LAST)}"
+        if name in used:
+            continue
+        used.add(name)
+        org, title = f"{rng.choice(ORG_A)} {rng.choice(ORG_B)}", rng.choice(TITLES)
+        conn.execute("""INSERT INTO contact (external_id,full_name,name_key,org_name,org_key,public_title,record_kind,data_issues,is_synthetic)
+            VALUES (?,?,?,?,?,?,'existing','[]',1)""", (f"N{len(people) + 1:04d}", name, person_key(name), org, org_key(org), title))
+        people.append((name, title, org))
+    for n in range(12):
+        theme, slug, line = THEMES[n % len(THEMES)]
+        day = AS_OF - timedelta(days=rng.randint(40, 600))
+        (city, country), name = rng.choice(CITIES), f"{theme} {n + 26}"
+        sentences, out = [], []
+        for who, title, org in rng.sample(people, 4) + rng.sample(regulars, 5):
+            role = rng.choices(list(VERB), [1, 1, 1, 1, 3, 3, 6])[0]
+            if (who, title, org) in people[:4] and who not in givers:    # placed on purpose: gave at another cause's event
+                role = "donor"; givers.add(who)
+            s = f"{who}, {title} of {org}, {VERB[role]}."
+            sentences.append(s)
+            out.append({"full_name": who, "native_name": None, "org_name": org, "public_title": title, "role": role, "evidence_quote": s})
+        body = f"{name} took place in {city} on {day}. {line}\n" + "\n".join(sentences)
+        answer = {"programmes": [], "events": [{"name": name, "event_kind": "forum", "starts_on": str(day), "city": city, "country": country,
+                  "host_org": None, "is_political": False, "topics": [{"slug": slug, "evidence_quote": line}] if slug else [], "people": out}]}
+        item, _ = ingest.add_item(conn, "text", body, name, publisher="Demo Wire", published_on=str(day), synthetic=1)
+        triage.decide(conn, item, "accepted")
+        resolve.process(conn, extract.run(conn, item, Scripted({body: answer})))
+
+
 def links(conn) -> None:
     """Invented links and an invented watch list, placed on a few listed prospects."""
     from app import rank
@@ -177,5 +216,5 @@ def build(path: str | Path = ":memory:") -> sqlite3.Connection:
     conn = init_db(path)
     conn.row_factory = sqlite3.Row
     if not conn.execute("SELECT 1 FROM contact LIMIT 1").fetchone():
-        load_contacts(conn); past_events(conn); past_programmes(conn); links(conn); new_articles(conn)
+        load_contacts(conn); past_events(conn); past_programmes(conn); links(conn); never_givers(conn); new_articles(conn)
     return conn

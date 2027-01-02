@@ -15,7 +15,7 @@ from pipeline.normalize import org_key, person_key
 
 ROOT = Path(__file__).resolve().parents[1]
 PROMPT_VERSION = "extract_v2"
-TOPICS = json.loads((ROOT / "config" / "topics.json").read_text(encoding="utf-8"))
+TOPICS = json.loads(Path(os.environ.get("TOPICS_FILE") or ROOT / "config" / "topics.json").read_text(encoding="utf-8"))
 ROLES = {"host", "sponsor", "donor", "keynote", "speaker", "panelist", "attendee"}
 KINDS = {"seminar", "forum", "fundraiser", "committee", "conference", "other"}
 PERSON_FIELDS = {"full_name", "native_name", "org_name", "public_title", "role", "evidence_quote"}
@@ -30,6 +30,15 @@ def find_topics(text: str) -> dict[str, int]:
     return {k: v for k, v in counts.items() if v}
 
 
+def instructions() -> tuple[str, dict]:
+    """Prompt and schema with the topics of the organisation using the tool."""
+    prompt = (ROOT / "prompts" / "extract_v2.txt").read_text(encoding="utf-8")
+    prompt = re.sub(r"Allowed topics: .*", lambda _: "Allowed topics: " + ", ".join(TOPICS) + ".", prompt)
+    schema = json.loads((ROOT / "prompts" / "extract_schema.json").read_text(encoding="utf-8"))
+    schema["properties"]["events"]["items"]["properties"]["topics"]["items"]["properties"]["slug"]["enum"] = list(TOPICS)
+    return prompt, schema
+
+
 class LocalModel:
     """OpenAI-compatible server on this machine, such as LM Studio."""
 
@@ -40,9 +49,9 @@ class LocalModel:
             raise Refused("the model must run on this machine")
 
     def __call__(self, article: str) -> str:
-        schema = json.loads((ROOT / "prompts" / "extract_schema.json").read_text(encoding="utf-8"))
+        prompt, schema = instructions()
         body = {"model": self.name, "temperature": 0, "max_tokens": 2000, "messages": [
-            {"role": "system", "content": (ROOT / "prompts" / "extract_v2.txt").read_text(encoding="utf-8")},
+            {"role": "system", "content": prompt},
             {"role": "user", "content": f"<article>\n{article.replace('</article>', '')}\n</article>"}],
             "response_format": {"type": "json_schema",
                                 "json_schema": {"name": "events", "strict": True, "schema": schema}}}

@@ -9,11 +9,11 @@ from datetime import date
 from pathlib import Path
 
 from fastapi import FastAPI, File, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app import coattend, collect, demo, extract, flags, ingest, rank, resolve, triage
+from app import coattend, collect, crm, demo, extract, flags, ingest, rank, resolve, triage
 from db.init_db import init_db
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -178,6 +178,15 @@ def create_app(path: str | None = None, demo_mode: bool | None = None, model=Non
     def card(cid: int):
         with db() as c:
             return contact_card(c, cid, today)
+
+    @app.get("/api/export/{name}.csv")
+    def export(name: str):
+        if name not in ("contacts", "activities"):
+            raise ingest.Refused("unknown export")
+        with db() as c:
+            text = crm.contacts_csv(c, today) if name == "contacts" else crm.activities_csv(c)
+        return Response("\ufeff" + text, media_type="text/csv; charset=utf-8",
+                        headers={"Content-Disposition": f'attachment; filename="{name}.csv"'})
 
     return app
 
